@@ -1,0 +1,359 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { motion } from "framer-motion";
+import { PageTransition } from "@/components/navigation/PageTransition";
+import { ScoreGauge } from "@/components/conditions/ScoreGauge";
+import { useMapRegion } from "@/lib/context/MapRegionContext";
+import { fetchWeather } from "@/lib/weather/open-meteo";
+import { loadTideStations, findNearestStation, fetchTides } from "@/lib/tides/client";
+import {
+  computeCompositeScore,
+  computeFactorScores,
+  computeHourlyTimeline,
+  findBestWindow,
+  classifyPressureTrend,
+  getTidePhaseAtTime,
+  getSolunarPeriod,
+  scoreLabel,
+} from "@/lib/scoring";
+import { staggerContainer, staggerItem } from "@/lib/motion";
+import { formatDate } from "@/lib/utils";
+import { Card, CardContent } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import type { TideEvent } from "@/lib/types";
+
+export function ConditionsPageClient() {
+  const { center, regionLabel } = useMapRegion();
+  const [lat, setLat] = useState(center[1]);
+  const [lng, setLng] = useState(center[0]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [score, setScore] = useState(0);
+  const [factors, setFactors] = useState<ReturnType<typeof computeFactorScores> | null>(null);
+  const [hourly, setHourly] = useState<Array<{ hour: string; score: number }>>([]);
+  const [tideEvents, setTideEvents] = useState<TideEvent[]>([]);
+  const [isInland, setIsInland] = useState(false);
+  const [outlook, setOutlook] = useState<number[]>([]);
+
+  useEffect(() => {
+    setLat(center[1]);
+    setLng(center[0]);
+  }, [center]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function load() {
+      setLoading(true);
+      setError(null);
+      try {
+        if (navigator.geolocation && center[0] === -125) {
+          navigator.geolocation.getCurrentPosition(
+            (p) => {
+              if (!cancelled) {
+                setLat(p.coords.latitude);
+                setLng(p.coords.longitude);
+              }
+            },
+            () => {},
+            { timeout: 3000 },
+          );
+        }
+
+        const weather = await fetchWeather(lat, lng);
+        const now = new Date();
+        const todayIdx = weather.hourly.findIndex((h) =>
+          h.time.startsWith(now.toISOString().slice(0, 10)),
+        );
+        const idx = todayIdx >= 0 ? todayIdx : 0;
+        const current = weather.hourly[idx];
+        const prev = weather.hourly[Math.max(0, idx - 3)] ?? current;
+
+        const stations = await loadTideStations();
+        const nearest = findNearestStation(stations, lat, lng);
+        const inland = !nearest || nearest.distanceKm > 50;
+        setIsInland(inland);
+
+        let tides: TideEvent[] = [];
+        if (!inland && nearest) {
+          const from = new Date();
+          from.setHours(0, 0, 0, 0);
+          const to = new Date(from);
+          to.setDate(to.getDate() + 2);
+          tides = await fetchTides(
+            nearest.station.id,
+            from.toISOString(),
+            to.toISOString(),
+          );
+          setTideEvents(tides);
+        }
+
+        const solunar = getSolunarPeriod(now, lat, lng);
+        const factorScores = computeFactorScores({
+          pressureMsl: current.pressureMsl,
+          pressureMslPrevious: prev.pressureMsl,
+          cloudCover: current.cloudCover,
+          windSpeedKmh: current.windSpeedKmh,
+          temperatureC: current.temperatureC,
+          solunar,
+          tideEvents: tides,
+          at: now,
+          isInland: inland,
+        });
+
+        const composite = computeCompositeScore(factorScores);
+        if (!cancelled) {
+          setFactors(factorScores);
+          setScore(composite);
+        }
+
+        const todayHours = weather.hourly
+          .filter((h) => h.time.startsWith(now.toISOString().slice(0, 10)))
+          .slice(0, 24)
+          .map((h) => ({
+            time: h.time,
+            pressureMsl: h.pressureMsl,
+            cloudCover: h.cloudCover,
+            windSpeedKmh: h.windSpeedKmh,
+            temperatureC: h.temperatureC,
+          }));
+
+        const timeline = computeHourlyTimeline({
+          pressureMslPrevious: prev.pressureMsl,
+          hours: todayHours,
+          lat,
+          lng,
+          tideEvents: tides,
+          isInland: inland,
+        });
+        if (!cancelled) setHourly(timeline);
+
+        const dailyScores: number[] = [];
+        for (let d = 0; d < 7; d++) {
+          const dayStart = idx + d * 24;
+          const h = weather.hourly[dayStart];
+          if (!h) break;
+          const fs = computeFactorScores({
+            pressureMsl: h.pressureMsl,
+            pressureMslPrevious: weather.hourly[Math.max(0, dayStart - 3)]?.pressureMsl ?? h.pressureMsl,
+            cloudCover: h.cloudCover,
+            windSpeedKmh: h.windSpeedKmh,
+            temperatureC: h.temperatureC,
+            solunar: getSolunarPeriod(new Date(h.time), lat, lng),
+            tideEvents: tides,
+            isInland: inland,
+          });
+          dailyScores.push(computeCompositeScore(fs));
+        }
+        if (!cancelled) setOutlook(dailyScores);
+      } catch (e) {
+        if (!cancelled) setError(e instanceof Error ? e.message : "Failed to load conditions");
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, [lat, lng, center]);
+
+  const bestWindow = useMemo(() => findBestWindow(hourly), [hourly]);
+  const [pressureDetail, setPressureDetail] = useState("—");
+
+  useEffect(() => {
+    if (!factors) return;
+    fetchWeather(lat, lng)
+      .then((w) => {
+        const idx = 0;
+        const c = w.hourly[idx];
+        const p = w.hourly[Math.max(0, idx - 3)];
+        if (c && p) {
+          setPressureDetail(
+            classifyPressureTrend(c.pressureMsl, p.pressureMsl).replace(/_/g, " "),
+          );
+        }
+      })
+      .catch(() => {});
+  }, [factors, lat, lng]);
+
+  const factorCards = factors
+    ? [
+        {
+          title: "Pressure",
+          detail: pressureDetail,
+          score: factors.pressure,
+        },
+        {
+          title: isInland ? "Tide" : "Tide",
+          detail: isInland
+            ? "Freshwater — no tide factor"
+            : tideEvents.length
+              ? getTidePhaseAtTime(tideEvents, new Date()).replace(/_/g, " ")
+              : "—",
+          score: factors.tide,
+        },
+        { title: "Cloud", detail: "Cover", score: factors.cloud },
+        { title: "Wind", detail: "Speed", score: factors.wind },
+        { title: "Temp", detail: "Air", score: factors.temperature },
+        { title: "Solunar", detail: "Period", score: factors.solunar },
+      ]
+    : [];
+
+  if (loading) {
+    return (
+      <PageTransition>
+        <div className="space-y-4 p-4">
+          <Skeleton className="h-8 w-48" />
+          <Skeleton className="mx-auto h-36 w-36 rounded-full" />
+          <Skeleton className="h-24 w-full" />
+        </div>
+      </PageTransition>
+    );
+  }
+
+  return (
+    <PageTransition>
+      <div className="flex flex-col gap-4 p-4 pb-8">
+        <div>
+          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            Today · {formatDate(new Date())}
+          </p>
+          <h1 className="text-xl font-bold">{regionLabel ?? "BC"} Region</h1>
+        </div>
+
+        {error && (
+          <p className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">{error}</p>
+        )}
+
+        <ScoreGauge score={score} />
+
+        {bestWindow && (
+          <p className="text-center text-sm text-muted-foreground">
+            Best window today:{" "}
+            <span className="font-medium text-foreground">
+              {new Date(bestWindow.start).toLocaleTimeString("en-CA", {
+                hour: "numeric",
+                minute: "2-digit",
+              })}{" "}
+              –{" "}
+              {new Date(bestWindow.end).toLocaleTimeString("en-CA", {
+                hour: "numeric",
+                minute: "2-digit",
+              })}
+            </span>{" "}
+            (score: {bestWindow.score})
+          </p>
+        )}
+
+        <div className="overflow-x-auto">
+          <div className="flex h-24 min-w-max items-end gap-1 px-1">
+            {hourly.map((h, i) => (
+              <motion.div
+                key={h.hour}
+                className="flex w-8 flex-col items-center gap-1"
+                initial={{ height: 0 }}
+                animate={{ height: "auto" }}
+                transition={{ delay: i * 0.02 }}
+              >
+                <motion.div
+                  className="w-6 rounded-t bg-primary"
+                  initial={{ height: 0 }}
+                  animate={{ height: `${Math.max(8, h.score)}%` }}
+                  style={{ maxHeight: 72 }}
+                />
+                <span className="text-[9px] text-muted-foreground">
+                  {new Date(h.hour).getHours()}
+                </span>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+
+        <motion.div
+          className="grid grid-cols-2 gap-3"
+          variants={staggerContainer}
+          initial="initial"
+          animate="animate"
+        >
+          {factorCards.map((card) => (
+            <motion.div key={card.title} variants={staggerItem}>
+              <Card>
+                <CardContent className="p-3">
+                  <p className="text-xs text-muted-foreground">{card.title}</p>
+                  <p className="text-sm capitalize">{card.detail}</p>
+                  <p className="mt-1 text-lg font-bold">
+                    {card.score != null ? `${card.score}/100` : "N/A"}
+                  </p>
+                </CardContent>
+              </Card>
+            </motion.div>
+          ))}
+        </motion.div>
+
+        {!isInland && tideEvents.length > 0 && (
+          <Card>
+            <CardContent className="p-4">
+              <p className="mb-2 text-sm font-medium">Tide (24h)</p>
+              <svg viewBox="0 0 300 80" className="w-full">
+                <motion.path
+                  d={buildTidePath(tideEvents)}
+                  fill="none"
+                  stroke="#3b82f6"
+                  strokeWidth="2"
+                  initial={{ pathLength: 0 }}
+                  animate={{ pathLength: 1 }}
+                  transition={{ duration: 1.2 }}
+                />
+              </svg>
+            </CardContent>
+          </Card>
+        )}
+
+        <div>
+          <p className="mb-2 text-sm font-medium">7-day outlook</p>
+          <div className="flex gap-2 overflow-x-auto">
+            {outlook.map((s, i) => {
+              const d = new Date();
+              d.setDate(d.getDate() + i);
+              return (
+                <div
+                  key={i}
+                  className="flex shrink-0 flex-col items-center rounded-lg border border-border bg-card px-3 py-2"
+                >
+                  <span className="text-xs text-muted-foreground">
+                    {d.toLocaleDateString("en-CA", { weekday: "short" })}
+                  </span>
+                  <span
+                    className="text-lg font-bold"
+                    style={{ color: scoreLabel(s) === "Excellent" ? "#22c55e" : undefined }}
+                  >
+                    {s}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </PageTransition>
+  );
+}
+
+function buildTidePath(events: TideEvent[]): string {
+  if (!events.length) return "M0,40 L300,40";
+  const sorted = [...events].sort(
+    (a, b) => new Date(a.time).getTime() - new Date(b.time).getTime(),
+  );
+  const minH = Math.min(...sorted.map((e) => e.height));
+  const maxH = Math.max(...sorted.map((e) => e.height));
+  const range = maxH - minH || 1;
+  const points = sorted.slice(0, 12).map((e, i) => {
+    const x = (i / Math.max(1, sorted.length - 1)) * 280 + 10;
+    const y = 70 - ((e.height - minH) / range) * 50;
+    return `${i === 0 ? "M" : "L"}${x},${y}`;
+  });
+  return points.join(" ");
+}
