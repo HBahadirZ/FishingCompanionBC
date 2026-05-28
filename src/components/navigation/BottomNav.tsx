@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 
 const tabs = [
   { href: "/", label: "Map", icon: Map },
-  { href: "/stocking", label: "Fish", icon: Fish },
+  { href: "/fish", label: "Fish", icon: Fish },
   { href: "/logbook", label: "Log", icon: BookOpen },
   { href: "/conditions", label: "Cond", icon: CloudSun },
   { href: "/settings", label: "Settings", icon: Settings },

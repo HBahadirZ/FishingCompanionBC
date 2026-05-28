@@ -10,4 +10,5 @@ export const PATHS = {
   regulationZones: path.join(PUBLIC_DATA_DIR, "regulations", "zones.geojson"),
   tideStations: path.join(PUBLIC_DATA_DIR, "tides", "stations.json"),
   stockingFallback: path.join(PUBLIC_DATA_DIR, "stocking.json"),
+  fishGuide: path.join(PUBLIC_DATA_DIR, "fish-guide.json"),
 };

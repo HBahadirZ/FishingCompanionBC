@@ -20,7 +20,7 @@ export function StaleDataBanner() {
   }, []);
 
   useEffect(() => {
-    if (!pathname?.startsWith("/stocking") && pathname !== "/") return;
+    if (pathname !== "/") return;
     fetch("/api/stocking?summary=1")
       .then((r) => r.json())
       .then((d) => setLastUpdated(d.lastUpdated))

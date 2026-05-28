@@ -1,10 +1,18 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import useSWR from "swr";
+import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { sheetSpring } from "@/lib/motion";
 import { Button } from "@/components/ui/button";
-import type { StockingEvent } from "@/lib/types";
+import { Badge } from "@/components/ui/badge";
+import { encounterBadgeVariant } from "@/lib/constants/encounter";
+import { matchFishGuideWater } from "@/lib/data/fish-guide-aliases";
+import { ENCOUNTER_RANK } from "@/lib/types";
+import type { FishGuideData, StockingEvent } from "@/lib/types";
+
+const fishGuideFetcher = (url: string) => fetch(url).then((r) => r.json());
 
 interface WaterBodySheetProps {
   properties: Record<string, unknown> | null;
@@ -23,6 +31,22 @@ export function WaterBodySheet({
   const name = String(properties?.name ?? properties?.lake ?? "Water body");
   const areaHa = properties?.areaHa ?? properties?.AREA_HA;
   const region = String(properties?.region ?? "");
+
+  const { data: fishGuide } = useSWR<FishGuideData>(
+    open ? "/data/fish-guide.json" : null,
+    fishGuideFetcher,
+    { revalidateOnFocus: false },
+  );
+
+  const guideWater = fishGuide?.waters
+    ? matchFishGuideWater(name, fishGuide.waters)
+    : undefined;
+
+  const sortedSpecies = guideWater
+    ? [...guideWater.species].sort(
+        (a, b) => ENCOUNTER_RANK[b.encounter] - ENCOUNTER_RANK[a.encounter],
+      )
+    : [];
 
   const lastStockingFromMap = properties?.lastStockedDate
     ? {
@@ -90,6 +114,39 @@ export function WaterBodySheet({
                     {lastStocking.count.toLocaleString()} {lastStocking.species}{" "}
                     on {lastStocking.date}
                   </p>
+                </div>
+              )}
+              {sortedSpecies.length > 0 && (
+                <div>
+                  <p className="font-medium text-muted-foreground">Target species</p>
+                  <ul className="mt-2 space-y-2">
+                    {sortedSpecies.slice(0, 5).map((sp) => (
+                      <li
+                        key={sp.name}
+                        className="rounded-lg border border-border bg-muted/20 px-3 py-2"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-1">
+                          <span className="font-medium">{sp.name}</span>
+                          <Badge variant={encounterBadgeVariant(sp.encounter)}>
+                            {sp.encounter}
+                          </Badge>
+                        </div>
+                        {sp.bestSeason && (
+                          <p className="mt-1 text-xs text-muted-foreground">
+                            {sp.bestSeason}
+                          </p>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                  {sortedSpecies.length > 5 && (
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      +{sortedSpecies.length - 5} more in the{" "}
+                      <Link href="/fish" className="text-primary underline">
+                        fish guide
+                      </Link>
+                    </p>
+                  )}
                 </div>
               )}
             </section>

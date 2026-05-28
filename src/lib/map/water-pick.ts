@@ -2,7 +2,14 @@ import booleanPointInPolygon from "@turf/boolean-point-in-polygon";
 import { point } from "@turf/helpers";
 import pointToLineDistance from "@turf/point-to-line-distance";
 import { lakeDisplayName } from "@/lib/data/waters-geo";
-import type { Feature, FeatureCollection } from "geojson";
+import type {
+  Feature,
+  FeatureCollection,
+  LineString,
+  MultiLineString,
+  MultiPolygon,
+  Polygon,
+} from "geojson";
 
 const RIVER_HIT_KM = 0.08;
 
@@ -62,7 +69,13 @@ export function findWaterAtPoint(
 
   for (const feature of polygons.features) {
     if (!isLakeFeature(feature)) continue;
-    if (!booleanPointInPolygon(clickPoint, feature)) continue;
+    if (
+      !booleanPointInPolygon(
+        clickPoint,
+        feature as Feature<Polygon | MultiPolygon>,
+      )
+    )
+      continue;
 
     const area = Number(
       feature.properties?.areaHa ?? feature.properties?.AREA_HA ?? Infinity,
@@ -80,9 +93,11 @@ export function findWaterAtPoint(
 
   for (const feature of polygons.features) {
     if (!isRiverFeature(feature)) continue;
-    const distance = pointToLineDistance(clickPoint, feature, {
-      units: "kilometers",
-    });
+    const distance = pointToLineDistance(
+      clickPoint,
+      feature as Feature<LineString>,
+      { units: "kilometers" },
+    );
     if (distance <= bestRiverDistance) {
       bestRiverDistance = distance;
       bestRiver = feature;

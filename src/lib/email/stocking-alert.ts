@@ -28,7 +28,7 @@ export async function sendStockingAlert(
     html: `
       <h2>New fish stocking in your regions</h2>
       <ul>${list}</ul>
-      <p><a href="${process.env.NEXT_PUBLIC_APP_URL ?? ""}/stocking">View all stocking events</a></p>
+      <p><a href="${process.env.NEXT_PUBLIC_APP_URL ?? ""}/fish">Open fish guide</a></p>
       <p style="color:#666;font-size:12px">
         <a href="${unsubscribeUrl}">Unsubscribe</a> — no account required.
       </p>

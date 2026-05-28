@@ -1,7 +1,5 @@
-import { StockingPageClient } from "@/components/stocking/StockingPageClient";
-
-export const metadata = { title: "Stocking" };
+import { redirect } from "next/navigation";
 
 export default function StockingPage() {
-  return <StockingPageClient />;
+  redirect("/fish");
 }

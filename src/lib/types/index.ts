@@ -98,3 +98,59 @@ export interface MapPin {
   lat: number;
   lng: number;
 }
+
+export type EncounterLikelihood =
+  | "Very High"
+  | "High"
+  | "Medium"
+  | "Low"
+  | "Rare";
+
+export const ENCOUNTER_RANK: Record<EncounterLikelihood, number> = {
+  "Very High": 5,
+  High: 4,
+  Medium: 3,
+  Low: 2,
+  Rare: 1,
+};
+
+export interface FishGuideSpeciesAtWater {
+  name: string;
+  bestSeason: string;
+  encounter: EncounterLikelihood;
+  tips: string;
+}
+
+export interface FishGuideWater {
+  id: string;
+  name: string;
+  type: "lake" | "river";
+  lat?: number;
+  lng?: number;
+  watersIndexId?: string;
+  species: FishGuideSpeciesAtWater[];
+}
+
+export interface FishGuideSpeciesWaterRef {
+  waterId: string;
+  waterName: string;
+  waterType: "lake" | "river";
+  lat?: number;
+  lng?: number;
+  bestSeason: string;
+  encounter: EncounterLikelihood;
+  tips: string;
+}
+
+export interface FishGuideSpeciesEntry {
+  name: string;
+  waters: FishGuideSpeciesWaterRef[];
+}
+
+export interface FishGuideData {
+  version: number;
+  generatedAt: string;
+  legend: Record<EncounterLikelihood, string>;
+  waters: FishGuideWater[];
+  bySpecies: FishGuideSpeciesEntry[];
+}

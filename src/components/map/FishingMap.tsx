@@ -35,8 +35,15 @@ const ZONE_COLORS: Record<string, string> = {
 
 const EMPTY_FC: FeatureCollection = { type: "FeatureCollection", features: [] };
 
+export interface MapFocus {
+  lat: number;
+  lng: number;
+  label?: string;
+}
+
 interface FishingMapProps {
   stocking: StockingEvent[];
+  mapFocus?: MapFocus | null;
 }
 
 function bboxFromMap(map: {
@@ -52,7 +59,7 @@ function bboxFromMap(map: {
   return [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()].join(",");
 }
 
-export function FishingMap({ stocking }: FishingMapProps) {
+export function FishingMap({ stocking, mapFocus }: FishingMapProps) {
   const mapRef = useRef<MapRef>(null);
   const { center, zoom, setRegion } = useMapRegion();
   const { showLastStockedOnMap, waterDisplayMode } = useUserPreferences();
@@ -64,6 +71,64 @@ export function FishingMap({ stocking }: FishingMapProps) {
   const polygonFetchRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
+  const focusKey = mapFocus
+    ? `${mapFocus.lat},${mapFocus.lng},${mapFocus.label ?? ""}`
+    : null;
+
+  const applyMapFocus = useCallback(() => {
+    if (!mapFocus) return false;
+    const map = mapRef.current?.getMap();
+    if (!map) return false;
+    map.flyTo({
+      center: [mapFocus.lng, mapFocus.lat],
+      zoom: 12,
+      duration: 1200,
+      essential: true,
+    });
+    setRegion({
+      center: [mapFocus.lng, mapFocus.lat],
+      zoom: 12,
+      regionLabel: mapFocus.label,
+    });
+    return true;
+  }, [mapFocus, setRegion]);
+
+  const selectWaterFromFocus = useCallback(() => {
+    if (!mapFocus?.label || !waterPoints) return;
+    const target = mapFocus.label.toLowerCase();
+    const match = waterPoints.features.find((f) => {
+      const name = String(f.properties?.name ?? "").toLowerCase();
+      const guidePrefix = target.split("(")[0]?.trim() ?? target;
+      return (
+        name === target ||
+        name === guidePrefix ||
+        target.includes(name) ||
+        name.includes(guidePrefix)
+      );
+    });
+    if (!match?.properties) return;
+    const props = normalizeWaterProperties(
+      (match.properties ?? {}) as Record<string, unknown>,
+    );
+    const geom = match.geometry;
+    const coords =
+      geom?.type === "Point" ? (geom.coordinates as [number, number]) : null;
+    setSelected({
+      ...enrichFromPointIndex(props, waterPoints),
+      lat: props.lat ?? coords?.[1],
+      lng: props.lng ?? coords?.[0],
+    });
+  }, [mapFocus, waterPoints]);
+
+  useEffect(() => {
+    if (!mapFocus) return;
+    if (applyMapFocus()) selectWaterFromFocus();
+  }, [focusKey, mapFocus, applyMapFocus, selectWaterFromFocus]);
+
+  useEffect(() => {
+    if (!mapFocus?.label || !waterPoints) return;
+    selectWaterFromFocus();
+  }, [mapFocus?.label, waterPoints, selectWaterFromFocus]);
 
   useEffect(() => {
     fetch("/api/waters?type=points")
@@ -218,6 +283,24 @@ export function FishingMap({ stocking }: FishingMapProps) {
   const showCircles = waterDisplayMode === "circle";
   const showHighlight = waterDisplayMode === "highlight";
 
+  const initialViewState = mapFocus
+    ? {
+        longitude: mapFocus.lng,
+        latitude: mapFocus.lat,
+        zoom: 12,
+      }
+    : {
+        longitude: center[0],
+        latitude: center[1],
+        zoom: zoom || BC_DEFAULT_ZOOM,
+      };
+
+  const handleMapLoad = useCallback(() => {
+    loadPolygonsForView();
+    applyMapFocus();
+    selectWaterFromFocus();
+  }, [loadPolygonsForView, applyMapFocus, selectWaterFromFocus]);
+
   return (
     <div className="relative flex flex-1 flex-col">
       <div className="pointer-events-none absolute left-0 right-0 top-0 z-10 flex flex-col gap-2 p-3">
@@ -247,11 +330,7 @@ export function FishingMap({ stocking }: FishingMapProps) {
       <Map
         ref={mapRef}
         mapboxAccessToken={token}
-        initialViewState={{
-          longitude: center[0],
-          latitude: center[1],
-          zoom: zoom || BC_DEFAULT_ZOOM,
-        }}
+        initialViewState={initialViewState}
         style={{ width: "100%", height: "100%", minHeight: "calc(100dvh - 4rem)" }}
         mapStyle="mapbox://styles/mapbox/outdoors-v12"
         interactiveLayerIds={[
@@ -265,7 +344,7 @@ export function FishingMap({ stocking }: FishingMapProps) {
         ]}
         onClick={onClick}
         onMoveEnd={onMoveEnd}
-        onLoad={loadPolygonsForView}
+        onLoad={handleMapLoad}
       >
         <NavigationControl position="top-right" showCompass={false} />
 

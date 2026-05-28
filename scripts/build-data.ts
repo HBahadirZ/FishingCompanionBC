@@ -333,6 +333,20 @@ async function main() {
     JSON.stringify(stockingEvents),
   );
 
+  try {
+    const { importFishGuide } = await import("./import-fish-guide");
+    const fishGuide = await importFishGuide();
+    await writeFile(
+      path.join(OUT, "fish-guide.json"),
+      JSON.stringify(fishGuide, null, 2),
+    );
+    console.log(
+      `Fish guide: ${fishGuide.waters.length} waters, ${fishGuide.bySpecies.length} species`,
+    );
+  } catch (e) {
+    console.warn("Fish guide import failed:", e);
+  }
+
   console.log("Data build complete:", {
     lakes: lakes.features.length,
     rivers: rivers.features.length,

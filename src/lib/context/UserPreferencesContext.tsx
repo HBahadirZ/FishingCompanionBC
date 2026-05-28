@@ -13,19 +13,16 @@ import {
 export type WaterDisplayMode = "circle" | "highlight";
 
 export interface UserPreferences {
-  stockingRegion: string;
   showLastStockedOnMap: boolean;
   waterDisplayMode: WaterDisplayMode;
 }
 
 interface UserPreferencesContextValue extends UserPreferences {
-  setStockingRegion: (region: string) => void;
   setShowLastStockedOnMap: (show: boolean) => void;
   setWaterDisplayMode: (mode: WaterDisplayMode) => void;
 }
 
 const defaultPreferences: UserPreferences = {
-  stockingRegion: "All",
   showLastStockedOnMap: true,
   waterDisplayMode: "circle",
 };
@@ -42,28 +39,20 @@ export function UserPreferencesProvider({ children }: { children: ReactNode }) {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
-        const parsed = JSON.parse(raw) as Partial<UserPreferences>;
-        setPrefs({ ...defaultPreferences, ...parsed });
+        const parsed = JSON.parse(raw) as Partial<UserPreferences> & {
+          stockingRegion?: string;
+        };
+        setPrefs({
+          showLastStockedOnMap:
+            parsed.showLastStockedOnMap ?? defaultPreferences.showLastStockedOnMap,
+          waterDisplayMode:
+            parsed.waterDisplayMode ?? defaultPreferences.waterDisplayMode,
+        });
       }
     } catch {
       /* ignore */
     }
   }, []);
-
-  const setStockingRegion = useCallback(
-    (stockingRegion: string) => {
-      setPrefs((prev) => {
-        const next = { ...prev, stockingRegion };
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-        } catch {
-          /* ignore */
-        }
-        return next;
-      });
-    },
-    [],
-  );
 
   const setShowLastStockedOnMap = useCallback(
     (showLastStockedOnMap: boolean) => {
@@ -98,11 +87,10 @@ export function UserPreferencesProvider({ children }: { children: ReactNode }) {
   const value = useMemo(
     () => ({
       ...prefs,
-      setStockingRegion,
       setShowLastStockedOnMap,
       setWaterDisplayMode,
     }),
-    [prefs, setStockingRegion, setShowLastStockedOnMap, setWaterDisplayMode],
+    [prefs, setShowLastStockedOnMap, setWaterDisplayMode],
   );
 
   return (

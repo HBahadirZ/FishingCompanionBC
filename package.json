@@ -6,6 +6,8 @@
     "dev": "next dev --webpack",
     "build": "npm run build:data && next build",
     "build:data": "tsx scripts/build-data.ts",
+    "import:fish-guide": "tsx scripts/import-fish-guide.ts",
+    "fetch:species-images": "tsx scripts/fetch-species-images.ts",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
@@ -51,9 +53,11 @@
     "eslint": "^9",
     "eslint-config-next": "16.2.6",
     "serwist": "^9.5.11",
+    "sharp": "^0.34.5",
     "tailwindcss": "^4",
     "tsx": "^4.22.3",
     "typescript": "^5",
-    "vitest": "^4.1.7"
+    "vitest": "^4.1.7",
+    "xlsx": "^0.18.5"
   }
 }

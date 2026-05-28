@@ -1,0 +1,1656 @@
+{
+  "version": 1,
+  "generatedAt": "2026-05-28T23:12:45.816Z",
+  "legend": {
+    "Very High": "Very easy to find; reliable in season. Stocked species or extremely abundant.",
+    "High": "Regularly reported by anglers; good chance in correct season and location.",
+    "Medium": "Seasonal or location-specific; requires some knowledge of conditions.",
+    "Low": "Uncommon, restricted regulations, or requires skill/guides to target.",
+    "Rare": "Infrequently reported; incidental catch or very specific conditions."
+  },
+  "waters": [
+    {
+      "id": "fraser-river-main-stem",
+      "name": "Fraser River (Main Stem)",
+      "type": "river",
+      "lat": 49.157,
+      "lng": -122.31,
+      "species": [
+        {
+          "name": "White Sturgeon",
+          "bestSeason": "Year-round (peak Apr–Nov)",
+          "encounter": "High",
+          "tips": "Catch & release only. Best from boat near Mission/Chilliwack. Year-round fishery."
+        },
+        {
+          "name": "Chinook Salmon",
+          "bestSeason": "Jun–Oct",
+          "encounter": "High",
+          "tips": "Canada's biggest Chinook producer. Sport openings vary; late-run (Sep–Oct) most accessible."
+        },
+        {
+          "name": "Sockeye Salmon",
+          "bestSeason": "Jul–Aug",
+          "encounter": "Medium",
+          "tips": "Openings fluctuate annually with DFO assessments. Huge in dominant return years."
+        },
+        {
+          "name": "Pink Salmon",
+          "bestSeason": "Jul–Aug (odd years only)",
+          "encounter": "Very High",
+          "tips": "Odd years (2025, 2027…): millions return. Easiest salmon to catch for beginners."
+        },
+        {
+          "name": "Chum Salmon",
+          "bestSeason": "Oct–Nov",
+          "encounter": "Medium",
+          "tips": "Lower Fraser tributaries; aggressive biters when fresh. Often overlooked."
+        },
+        {
+          "name": "Coho Salmon",
+          "bestSeason": "Sep–Nov",
+          "encounter": "Medium",
+          "tips": "Mainly tributaries; restricted on main stem. Catch & release in most areas."
+        },
+        {
+          "name": "Peamouth Chub",
+          "bestSeason": "Year-round",
+          "encounter": "Very High",
+          "tips": "Extremely abundant along tidal Fraser. Great beginner/kids species."
+        },
+        {
+          "name": "Northern Pikeminnow",
+          "bestSeason": "Year-round",
+          "encounter": "Very High",
+          "tips": "Abundant tidal Fraser. Easy to catch from shore anywhere along the river."
+        },
+        {
+          "name": "Cutthroat Trout",
+          "bestSeason": "Nov–Feb",
+          "encounter": "Medium",
+          "tips": "Fraser backwaters and sloughs in winter; feeds on salmon eggs."
+        }
+      ]
+    },
+    {
+      "id": "chilliwack-vedder-river",
+      "name": "Chilliwack / Vedder River",
+      "type": "river",
+      "lat": 49.104,
+      "lng": -121.958,
+      "species": [
+        {
+          "name": "Coho Salmon",
+          "bestSeason": "Sep–Nov",
+          "encounter": "High",
+          "tips": "Most popular fall species here. Most acrobatic Pacific salmon. Fly, drift, spinner."
+        },
+        {
+          "name": "Chinook Salmon",
+          "bestSeason": "Sep–Oct",
+          "encounter": "Medium",
+          "tips": "Late-run fish accessible Sep–Oct. Some of best local Chinook action."
+        },
+        {
+          "name": "Chum Salmon",
+          "bestSeason": "Oct–Nov",
+          "encounter": "Medium",
+          "tips": "Fresh fish in lower sections; jig under a float is go-to technique."
+        },
+        {
+          "name": "Winter Steelhead",
+          "bestSeason": "Dec–Apr (peak Feb–Mar)",
+          "encounter": "Low",
+          "tips": "Top steelhead river in lower mainland. C&R only. Guided trips recommended."
+        },
+        {
+          "name": "Cutthroat Trout",
+          "bestSeason": "Nov–Mar",
+          "encounter": "Medium",
+          "tips": "Productive in winter months; feeds actively after salmon spawning."
+        }
+      ]
+    },
+    {
+      "id": "squamish-river",
+      "name": "Squamish River",
+      "type": "river",
+      "lat": 49.702,
+      "lng": -123.155,
+      "species": [
+        {
+          "name": "Pink Salmon",
+          "bestSeason": "Aug–Sep (odd years)",
+          "encounter": "High",
+          "tips": "Odd years only. Accessible when glacial flows drop in late summer."
+        },
+        {
+          "name": "Chum Salmon",
+          "bestSeason": "Oct–Nov",
+          "encounter": "High",
+          "tips": "Very productive Oct–Nov lower section. Wool fly under float works well."
+        },
+        {
+          "name": "Coho Salmon",
+          "bestSeason": "Oct–Dec",
+          "encounter": "High",
+          "tips": "Good Oct–Dec, river accessible in fall. Great fly fishing river."
+        },
+        {
+          "name": "Chinook Salmon",
+          "bestSeason": "Jun–Sep",
+          "encounter": "Medium",
+          "tips": "Present Jun–Sep but river often high/dirty in summer. Best late season."
+        },
+        {
+          "name": "Winter Steelhead",
+          "bestSeason": "Dec–Apr (peak Mar–Apr)",
+          "encounter": "Low",
+          "tips": "Winter-run only. Best effort March–April. Fly fishing destination."
+        },
+        {
+          "name": "Bull Trout",
+          "bestSeason": "Jan–Apr",
+          "encounter": "Low",
+          "tips": "Winter months; catch & release. Good population in lower sections."
+        },
+        {
+          "name": "Cutthroat Trout",
+          "bestSeason": "Jan–Apr",
+          "encounter": "Medium",
+          "tips": "Active in winter alongside bull trout. Fly fishing effective."
+        },
+        {
+          "name": "Rainbow Trout",
+          "bestSeason": "Jan–Apr",
+          "encounter": "Medium",
+          "tips": "Resident fish active in winter and early spring."
+        }
+      ]
+    },
+    {
+      "id": "stave-river",
+      "name": "Stave River",
+      "type": "river",
+      "lat": 49.248,
+      "lng": -122.42,
+      "species": [
+        {
+          "name": "Coho Salmon",
+          "bestSeason": "Oct–Nov",
+          "encounter": "Medium",
+          "tips": "Good fall coho destination; alternative to Chilliwack. Float fish or spinners."
+        },
+        {
+          "name": "Cutthroat Trout",
+          "bestSeason": "Nov–Feb",
+          "encounter": "Medium",
+          "tips": "Very productive winter fishery; feeds on salmon eggs. Float fishing."
+        },
+        {
+          "name": "Mountain Whitefish",
+          "bestSeason": "Nov–Jan",
+          "encounter": "Medium",
+          "tips": "Excellent winter whitefish fishing; often caught alongside cutthroat. Small nymphs."
+        },
+        {
+          "name": "Steelhead",
+          "bestSeason": "Dec–Mar",
+          "encounter": "Low",
+          "tips": "Limited returns but present. C&R only. Low-pressure fishery."
+        }
+      ]
+    },
+    {
+      "id": "coquitlam-river",
+      "name": "Coquitlam River",
+      "type": "river",
+      "lat": 49.278,
+      "lng": -122.835,
+      "species": [
+        {
+          "name": "Chinook Salmon",
+          "bestSeason": "Sep–Oct",
+          "encounter": "Medium",
+          "tips": "Fall returns to the Coquitlam system; check DFO for openings."
+        },
+        {
+          "name": "Coho Salmon",
+          "bestSeason": "Oct–Nov",
+          "encounter": "Medium",
+          "tips": "Good fall coho; some restrictions apply — check regulations."
+        },
+        {
+          "name": "Chum Salmon",
+          "bestSeason": "Oct–Nov",
+          "encounter": "Medium",
+          "tips": "Chum present in lower river in fall."
+        },
+        {
+          "name": "Pink Salmon",
+          "bestSeason": "Aug–Sep (odd years)",
+          "encounter": "Medium",
+          "tips": "Odd-year runs through lower Coquitlam."
+        },
+        {
+          "name": "Rainbow Trout",
+          "bestSeason": "Mar–Jun",
+          "encounter": "Medium",
+          "tips": "Spring trout fishing in upper sections."
+        },
+        {
+          "name": "Cutthroat Trout",
+          "bestSeason": "Nov–Mar",
+          "encounter": "Medium",
+          "tips": "Winter cutthroat active in lower river."
+        },
+        {
+          "name": "Steelhead",
+          "bestSeason": "Dec–Apr",
+          "encounter": "Low",
+          "tips": "Limited steelhead run; C&R only."
+        }
+      ]
+    },
+    {
+      "id": "pitt-river",
+      "name": "Pitt River",
+      "type": "river",
+      "lat": 49.22,
+      "lng": -122.68,
+      "species": [
+        {
+          "name": "White Sturgeon",
+          "bestSeason": "Year-round",
+          "encounter": "Medium",
+          "tips": "Sturgeon present throughout; check regulations for tidal section closures."
+        },
+        {
+          "name": "Chinook Salmon",
+          "bestSeason": "Jun–Oct",
+          "encounter": "Medium",
+          "tips": "Salmon migrate through Pitt River to Pitt Lake system."
+        },
+        {
+          "name": "Coho Salmon",
+          "bestSeason": "Sep–Nov",
+          "encounter": "Medium",
+          "tips": "Fall coho present in Pitt system."
+        },
+        {
+          "name": "Dolly Varden (sea-run)",
+          "bestSeason": "Jun–Aug",
+          "encounter": "Low",
+          "tips": "Sea-run char in upper Pitt River during freshet; guided trips recommended."
+        },
+        {
+          "name": "Cutthroat Trout",
+          "bestSeason": "Year-round",
+          "encounter": "Medium",
+          "tips": "Resident cutthroat throughout the system including Pitt Lake."
+        }
+      ]
+    },
+    {
+      "id": "chehalis-river",
+      "name": "Chehalis River",
+      "type": "river",
+      "lat": 49.365,
+      "lng": -121.96,
+      "species": [
+        {
+          "name": "Coho Salmon",
+          "bestSeason": "Oct–Nov",
+          "encounter": "Medium",
+          "tips": "Good fall coho alternative to Chilliwack. Less pressure."
+        },
+        {
+          "name": "Steelhead",
+          "bestSeason": "Dec–Mar",
+          "encounter": "Low",
+          "tips": "Winter steelhead present; C&R only."
+        },
+        {
+          "name": "Cutthroat Trout",
+          "bestSeason": "Oct–Mar",
+          "encounter": "Medium",
+          "tips": "Active in fall/winter feeding on salmon eggs."
+        }
+      ]
+    },
+    {
+      "id": "lafarge-lake-coquitlam",
+      "name": "Lafarge Lake (Coquitlam)",
+      "type": "lake",
+      "lat": 49.28648472267311,
+      "lng": -122.78891975080467,
+      "watersIndexId": "lake-8830410",
+      "species": [
+        {
+          "name": "Rainbow Trout",
+          "bestSeason": "Mar–May, Sep–Nov",
+          "encounter": "Very High",
+          "tips": "Heavily stocked spring & fall by FFSBC. #1 species. Very easy to catch post-stocking."
+        },
+        {
+          "name": "Common Carp",
+          "bestSeason": "May–Sep",
+          "encounter": "Medium",
+          "tips": "Present year-round; active in warm months. Light feeding — watch rod tip."
+        },
+        {
+          "name": "Pumpkinseed",
+          "bestSeason": "May–Aug",
+          "encounter": "High",
+          "tips": "Listed as top-3 species by Fishbrain reports. Popular kids fish. Weed edges."
+        }
+      ]
+    },
+    {
+      "id": "deer-lake-burnaby",
+      "name": "Deer Lake (Burnaby)",
+      "type": "lake",
+      "lat": 50.08118298582746,
+      "lng": -119.18312728470245,
+      "watersIndexId": "lake-8816387",
+      "species": [
+        {
+          "name": "Rainbow Trout",
+          "bestSeason": "Mar–May, Oct–Nov",
+          "encounter": "High",
+          "tips": "Stocked by Fraser Valley Trout Hatchery. Good dock & shore access."
+        },
+        {
+          "name": "Largemouth Bass",
+          "bestSeason": "May–Sep",
+          "encounter": "High",
+          "tips": "Well established. Multiple YouTube/forum reports. Plastic worms at weed edges."
+        },
+        {
+          "name": "Common Carp",
+          "bestSeason": "May–Sep",
+          "encounter": "Medium",
+          "tips": "Introduced population. Present in shallows in warm weather."
+        },
+        {
+          "name": "Pumpkinseed",
+          "bestSeason": "May–Aug",
+          "encounter": "Medium",
+          "tips": "Present in shallow weedy areas. Good beginner target."
+        }
+      ]
+    },
+    {
+      "id": "burnaby-lake",
+      "name": "Burnaby Lake",
+      "type": "lake",
+      "lat": 49.243144666675576,
+      "lng": -122.94575488894148,
+      "watersIndexId": "lake-8832305",
+      "species": [
+        {
+          "name": "Largemouth Bass",
+          "bestSeason": "May–Sep",
+          "encounter": "High",
+          "tips": "Good urban bass lake. Structure and weed edges. Spinnerbaits effective."
+        },
+        {
+          "name": "Crappie (Black)",
+          "bestSeason": "May–Aug",
+          "encounter": "Medium",
+          "tips": "Present alongside bass. Jigs under floats near structure."
+        },
+        {
+          "name": "Pumpkinseed / Bluegill",
+          "bestSeason": "May–Aug",
+          "encounter": "Medium",
+          "tips": "Abundant panfish in shallow weedy areas."
+        }
+      ]
+    },
+    {
+      "id": "buntzen-lake-port-moody-anmore",
+      "name": "Buntzen Lake (Port Moody/Anmore)",
+      "type": "lake",
+      "lat": 49.34796883566959,
+      "lng": -122.85975096530557,
+      "watersIndexId": "lake-9091173",
+      "species": [
+        {
+          "name": "Rainbow Trout",
+          "bestSeason": "Mar–Jun, Sep–Nov",
+          "encounter": "Very High",
+          "tips": "Stocked + wild population. Consistently productive. Long floating dock access."
+        },
+        {
+          "name": "Cutthroat Trout",
+          "bestSeason": "Mar–Jun, Sep–Nov",
+          "encounter": "High",
+          "tips": "Wild population; actively feeds spring and fall. Fly fishing excellent."
+        },
+        {
+          "name": "Kokanee",
+          "bestSeason": "Jun–Aug",
+          "encounter": "Medium",
+          "tips": "Present in lake; best in summer when feeding on plankton near surface. Troll small lures."
+        },
+        {
+          "name": "Northern Pikeminnow",
+          "bestSeason": "May–Sep",
+          "encounter": "Medium",
+          "tips": "Abundant; will take small lures and flies. Not a target species."
+        },
+        {
+          "name": "Peamouth Chub",
+          "bestSeason": "May–Sep",
+          "encounter": "Medium",
+          "tips": "Present throughout warmer months. Incidental catch."
+        }
+      ]
+    },
+    {
+      "id": "sasamat-lake-port-moody",
+      "name": "Sasamat Lake (Port Moody)",
+      "type": "lake",
+      "lat": 49.32053051159386,
+      "lng": -122.8891597258957,
+      "watersIndexId": "lake-9064768",
+      "species": [
+        {
+          "name": "Rainbow Trout",
+          "bestSeason": "Mar–Jun, Sep–Nov",
+          "encounter": "Very High",
+          "tips": "Stocked by FFSBC. Long floating dock. Very accessible. Productive post-stocking."
+        },
+        {
+          "name": "Cutthroat Trout",
+          "bestSeason": "Mar–May, Oct–Nov",
+          "encounter": "Medium",
+          "tips": "Some wild cutthroat present alongside stocked rainbows."
+        }
+      ]
+    },
+    {
+      "id": "alouette-lake-golden-ears",
+      "name": "Alouette Lake (Golden Ears)",
+      "type": "lake",
+      "lat": 49.3394981300531,
+      "lng": -122.40638961471166,
+      "watersIndexId": "lake-8832285",
+      "species": [
+        {
+          "name": "Rainbow Trout",
+          "bestSeason": "Mar–Jun, Sep–Nov",
+          "encounter": "Very High",
+          "tips": "Alternately stocked with cutthroat & rainbow. Large lake — boat fishing productive."
+        },
+        {
+          "name": "Cutthroat Trout",
+          "bestSeason": "Mar–Jun, Sep–Nov",
+          "encounter": "High",
+          "tips": "Alternating stocking years. Wild fish also present. Fly fishing in evening."
+        },
+        {
+          "name": "Lake Trout",
+          "bestSeason": "Mar–May, Oct–Dec",
+          "encounter": "Low",
+          "tips": "Deep-water species. Spring & fall when fish shallower. Trolling/jigging deep."
+        },
+        {
+          "name": "Kokanee",
+          "bestSeason": "Jun–Aug",
+          "encounter": "Medium",
+          "tips": "Population present; surface troll in summer evenings."
+        },
+        {
+          "name": "Northern Pikeminnow",
+          "bestSeason": "May–Sep",
+          "encounter": "Medium",
+          "tips": "Abundant throughout lake. Incidental catch on most lures."
+        }
+      ]
+    },
+    {
+      "id": "como-lake-coquitlam",
+      "name": "Como Lake (Coquitlam)",
+      "type": "lake",
+      "lat": 49.2601106214572,
+      "lng": -122.85807837556686,
+      "watersIndexId": "lake-8830405",
+      "species": [
+        {
+          "name": "Rainbow Trout",
+          "bestSeason": "Mar–Jun, Sep–Dec",
+          "encounter": "Very High",
+          "tips": "Stocked spring & fall. Best months Mar–Jun and Sep–Dec. Easy transit access."
+        },
+        {
+          "name": "Brown Bullhead Catfish",
+          "bestSeason": "Year-round",
+          "encounter": "Medium",
+          "tips": "Present in shallows year-round. Common incidental catch on bait."
+        },
+        {
+          "name": "Common Carp",
+          "bestSeason": "May–Sep",
+          "encounter": "Low",
+          "tips": "Present but not commonly targeted. Warm shallow water in summer."
+        }
+      ]
+    },
+    {
+      "id": "cultus-lake-chilliwack",
+      "name": "Cultus Lake (Chilliwack)",
+      "type": "lake",
+      "lat": 49.05430084441943,
+      "lng": -121.9880188285838,
+      "watersIndexId": "lake-9023791",
+      "species": [
+        {
+          "name": "Cutthroat Trout",
+          "bestSeason": "Mar–May, Sep–Nov",
+          "encounter": "High",
+          "tips": "Best spring & fall when water cool. Shore fishing productive. Top Fishbrain species."
+        },
+        {
+          "name": "Bull Trout",
+          "bestSeason": "Mar–May, Sep–Nov",
+          "encounter": "Medium",
+          "tips": "C&R only. Spring & fall in cooler water. Leech/minnow fly patterns."
+        },
+        {
+          "name": "Rainbow Trout",
+          "bestSeason": "Mar–Jun",
+          "encounter": "Medium",
+          "tips": "Present; stocked in some years. BC Parks confirms species."
+        },
+        {
+          "name": "Smallmouth Bass",
+          "bestSeason": "May–Sep",
+          "encounter": "High",
+          "tips": "Listed as top Fishbrain species. Active in warm months around structure."
+        },
+        {
+          "name": "Northern Pikeminnow",
+          "bestSeason": "May–Sep",
+          "encounter": "High",
+          "tips": "Very abundant in warm months. Top Fishbrain species. Easy to catch."
+        },
+        {
+          "name": "Peamouth Chub",
+          "bestSeason": "May–Sep",
+          "encounter": "High",
+          "tips": "Abundant; active in summer months throughout lake."
+        },
+        {
+          "name": "Dolly Varden",
+          "bestSeason": "Mar–May",
+          "encounter": "Low",
+          "tips": "BC Parks confirmed. Best spring in cooler water. C&R."
+        }
+      ]
+    },
+    {
+      "id": "pitt-lake-pitt-meadows",
+      "name": "Pitt Lake (Pitt Meadows)",
+      "type": "lake",
+      "lat": 49.44929855926205,
+      "lng": -122.56901729471177,
+      "watersIndexId": "lake-8832284",
+      "species": [
+        {
+          "name": "Cutthroat Trout",
+          "bestSeason": "Mar–Jun, Sep–Nov",
+          "encounter": "Medium",
+          "tips": "Resident cutthroat in large tidal lake. Best spring & fall."
+        },
+        {
+          "name": "Bull Trout",
+          "bestSeason": "Mar–May, Sep–Nov",
+          "encounter": "Low",
+          "tips": "Present per multiple sources. C&R. Spring and fall best."
+        },
+        {
+          "name": "Sturgeon",
+          "bestSeason": "Year-round",
+          "encounter": "Medium",
+          "tips": "Connected to Pitt River system. Sturgeon move through. C&R."
+        }
+      ]
+    },
+    {
+      "id": "hicks-lake-sasquatch-park",
+      "name": "Hicks Lake (Sasquatch Park)",
+      "type": "lake",
+      "lat": 49.34260254457529,
+      "lng": -121.70043822491552,
+      "watersIndexId": "lake-8799461",
+      "species": [
+        {
+          "name": "Rainbow Trout",
+          "bestSeason": "Mar–Jun, Sep–Nov",
+          "encounter": "High",
+          "tips": "Stocked with cutthroat & rainbow trout per BC Parks. Deepest lake in Sasquatch Park."
+        },
+        {
+          "name": "Cutthroat Trout",
+          "bestSeason": "Mar–Jun, Sep–Nov",
+          "encounter": "High",
+          "tips": "Stocked. BC Parks confirms good habitat."
+        },
+        {
+          "name": "Sturgeon",
+          "bestSeason": "Year-round",
+          "encounter": "Low",
+          "tips": "BC Parks lists sturgeon as present. Unusual for a small lake — likely juvenile/seasonal."
+        },
+        {
+          "name": "Smelt",
+          "bestSeason": "Nov–Feb",
+          "encounter": "Low",
+          "tips": "BC Parks confirms smelt habitat present."
+        }
+      ]
+    },
+    {
+      "id": "alice-lake-squamish",
+      "name": "Alice Lake (Squamish)",
+      "type": "lake",
+      "lat": 50.471016594596286,
+      "lng": -127.40929378036547,
+      "watersIndexId": "lake-8928358",
+      "species": [
+        {
+          "name": "Rainbow Trout",
+          "bestSeason": "Mar–Jun, Sep–Nov",
+          "encounter": "Very High",
+          "tips": "Stocked annually by FFSBC. Alice Lake itself primary stocking lake."
+        },
+        {
+          "name": "Cutthroat Trout",
+          "bestSeason": "Mar–Jun, Sep–Nov",
+          "encounter": "Medium",
+          "tips": "Present in lake system; BC Parks confirmed."
+        },
+        {
+          "name": "Prickly Sculpin",
+          "bestSeason": "Year-round",
+          "encounter": "Low",
+          "tips": "Bottom-dwelling native species. Present but rarely targeted."
+        }
+      ]
+    }
+  ],
+  "bySpecies": [
+    {
+      "name": "Brown Bullhead Catfish",
+      "waters": [
+        {
+          "waterId": "como-lake-coquitlam",
+          "waterName": "Como Lake (Coquitlam)",
+          "waterType": "lake",
+          "lat": 49.2601106214572,
+          "lng": -122.85807837556686,
+          "bestSeason": "Year-round",
+          "encounter": "Medium",
+          "tips": "Present in shallows year-round. Common incidental catch on bait."
+        }
+      ]
+    },
+    {
+      "name": "Bull Trout",
+      "waters": [
+        {
+          "waterId": "cultus-lake-chilliwack",
+          "waterName": "Cultus Lake (Chilliwack)",
+          "waterType": "lake",
+          "lat": 49.05430084441943,
+          "lng": -121.9880188285838,
+          "bestSeason": "Mar–May, Sep–Nov",
+          "encounter": "Medium",
+          "tips": "C&R only. Spring & fall in cooler water. Leech/minnow fly patterns."
+        },
+        {
+          "waterId": "pitt-lake-pitt-meadows",
+          "waterName": "Pitt Lake (Pitt Meadows)",
+          "waterType": "lake",
+          "lat": 49.44929855926205,
+          "lng": -122.56901729471177,
+          "bestSeason": "Mar–May, Sep–Nov",
+          "encounter": "Low",
+          "tips": "Present per multiple sources. C&R. Spring and fall best."
+        },
+        {
+          "waterId": "squamish-river",
+          "waterName": "Squamish River",
+          "waterType": "river",
+          "lat": 49.702,
+          "lng": -123.155,
+          "bestSeason": "Jan–Apr",
+          "encounter": "Low",
+          "tips": "Winter months; catch & release. Good population in lower sections."
+        }
+      ]
+    },
+    {
+      "name": "Chinook Salmon",
+      "waters": [
+        {
+          "waterId": "fraser-river-main-stem",
+          "waterName": "Fraser River (Main Stem)",
+          "waterType": "river",
+          "lat": 49.157,
+          "lng": -122.31,
+          "bestSeason": "Jun–Oct",
+          "encounter": "High",
+          "tips": "Canada's biggest Chinook producer. Sport openings vary; late-run (Sep–Oct) most accessible."
+        },
+        {
+          "waterId": "chilliwack-vedder-river",
+          "waterName": "Chilliwack / Vedder River",
+          "waterType": "river",
+          "lat": 49.104,
+          "lng": -121.958,
+          "bestSeason": "Sep–Oct",
+          "encounter": "Medium",
+          "tips": "Late-run fish accessible Sep–Oct. Some of best local Chinook action."
+        },
+        {
+          "waterId": "coquitlam-river",
+          "waterName": "Coquitlam River",
+          "waterType": "river",
+          "lat": 49.278,
+          "lng": -122.835,
+          "bestSeason": "Sep–Oct",
+          "encounter": "Medium",
+          "tips": "Fall returns to the Coquitlam system; check DFO for openings."
+        },
+        {
+          "waterId": "pitt-river",
+          "waterName": "Pitt River",
+          "waterType": "river",
+          "lat": 49.22,
+          "lng": -122.68,
+          "bestSeason": "Jun–Oct",
+          "encounter": "Medium",
+          "tips": "Salmon migrate through Pitt River to Pitt Lake system."
+        },
+        {
+          "waterId": "squamish-river",
+          "waterName": "Squamish River",
+          "waterType": "river",
+          "lat": 49.702,
+          "lng": -123.155,
+          "bestSeason": "Jun–Sep",
+          "encounter": "Medium",
+          "tips": "Present Jun–Sep but river often high/dirty in summer. Best late season."
+        }
+      ]
+    },
+    {
+      "name": "Chum Salmon",
+      "waters": [
+        {
+          "waterId": "squamish-river",
+          "waterName": "Squamish River",
+          "waterType": "river",
+          "lat": 49.702,
+          "lng": -123.155,
+          "bestSeason": "Oct–Nov",
+          "encounter": "High",
+          "tips": "Very productive Oct–Nov lower section. Wool fly under float works well."
+        },
+        {
+          "waterId": "chilliwack-vedder-river",
+          "waterName": "Chilliwack / Vedder River",
+          "waterType": "river",
+          "lat": 49.104,
+          "lng": -121.958,
+          "bestSeason": "Oct–Nov",
+          "encounter": "Medium",
+          "tips": "Fresh fish in lower sections; jig under a float is go-to technique."
+        },
+        {
+          "waterId": "coquitlam-river",
+          "waterName": "Coquitlam River",
+          "waterType": "river",
+          "lat": 49.278,
+          "lng": -122.835,
+          "bestSeason": "Oct–Nov",
+          "encounter": "Medium",
+          "tips": "Chum present in lower river in fall."
+        },
+        {
+          "waterId": "fraser-river-main-stem",
+          "waterName": "Fraser River (Main Stem)",
+          "waterType": "river",
+          "lat": 49.157,
+          "lng": -122.31,
+          "bestSeason": "Oct–Nov",
+          "encounter": "Medium",
+          "tips": "Lower Fraser tributaries; aggressive biters when fresh. Often overlooked."
+        }
+      ]
+    },
+    {
+      "name": "Coho Salmon",
+      "waters": [
+        {
+          "waterId": "chilliwack-vedder-river",
+          "waterName": "Chilliwack / Vedder River",
+          "waterType": "river",
+          "lat": 49.104,
+          "lng": -121.958,
+          "bestSeason": "Sep–Nov",
+          "encounter": "High",
+          "tips": "Most popular fall species here. Most acrobatic Pacific salmon. Fly, drift, spinner."
+        },
+        {
+          "waterId": "squamish-river",
+          "waterName": "Squamish River",
+          "waterType": "river",
+          "lat": 49.702,
+          "lng": -123.155,
+          "bestSeason": "Oct–Dec",
+          "encounter": "High",
+          "tips": "Good Oct–Dec, river accessible in fall. Great fly fishing river."
+        },
+        {
+          "waterId": "chehalis-river",
+          "waterName": "Chehalis River",
+          "waterType": "river",
+          "lat": 49.365,
+          "lng": -121.96,
+          "bestSeason": "Oct–Nov",
+          "encounter": "Medium",
+          "tips": "Good fall coho alternative to Chilliwack. Less pressure."
+        },
+        {
+          "waterId": "coquitlam-river",
+          "waterName": "Coquitlam River",
+          "waterType": "river",
+          "lat": 49.278,
+          "lng": -122.835,
+          "bestSeason": "Oct–Nov",
+          "encounter": "Medium",
+          "tips": "Good fall coho; some restrictions apply — check regulations."
+        },
+        {
+          "waterId": "fraser-river-main-stem",
+          "waterName": "Fraser River (Main Stem)",
+          "waterType": "river",
+          "lat": 49.157,
+          "lng": -122.31,
+          "bestSeason": "Sep–Nov",
+          "encounter": "Medium",
+          "tips": "Mainly tributaries; restricted on main stem. Catch & release in most areas."
+        },
+        {
+          "waterId": "pitt-river",
+          "waterName": "Pitt River",
+          "waterType": "river",
+          "lat": 49.22,
+          "lng": -122.68,
+          "bestSeason": "Sep–Nov",
+          "encounter": "Medium",
+          "tips": "Fall coho present in Pitt system."
+        },
+        {
+          "waterId": "stave-river",
+          "waterName": "Stave River",
+          "waterType": "river",
+          "lat": 49.248,
+          "lng": -122.42,
+          "bestSeason": "Oct–Nov",
+          "encounter": "Medium",
+          "tips": "Good fall coho destination; alternative to Chilliwack. Float fish or spinners."
+        }
+      ]
+    },
+    {
+      "name": "Common Carp",
+      "waters": [
+        {
+          "waterId": "deer-lake-burnaby",
+          "waterName": "Deer Lake (Burnaby)",
+          "waterType": "lake",
+          "lat": 50.08118298582746,
+          "lng": -119.18312728470245,
+          "bestSeason": "May–Sep",
+          "encounter": "Medium",
+          "tips": "Introduced population. Present in shallows in warm weather."
+        },
+        {
+          "waterId": "lafarge-lake-coquitlam",
+          "waterName": "Lafarge Lake (Coquitlam)",
+          "waterType": "lake",
+          "lat": 49.28648472267311,
+          "lng": -122.78891975080467,
+          "bestSeason": "May–Sep",
+          "encounter": "Medium",
+          "tips": "Present year-round; active in warm months. Light feeding — watch rod tip."
+        },
+        {
+          "waterId": "como-lake-coquitlam",
+          "waterName": "Como Lake (Coquitlam)",
+          "waterType": "lake",
+          "lat": 49.2601106214572,
+          "lng": -122.85807837556686,
+          "bestSeason": "May–Sep",
+          "encounter": "Low",
+          "tips": "Present but not commonly targeted. Warm shallow water in summer."
+        }
+      ]
+    },
+    {
+      "name": "Crappie (Black)",
+      "waters": [
+        {
+          "waterId": "burnaby-lake",
+          "waterName": "Burnaby Lake",
+          "waterType": "lake",
+          "lat": 49.243144666675576,
+          "lng": -122.94575488894148,
+          "bestSeason": "May–Aug",
+          "encounter": "Medium",
+          "tips": "Present alongside bass. Jigs under floats near structure."
+        }
+      ]
+    },
+    {
+      "name": "Cutthroat Trout",
+      "waters": [
+        {
+          "waterId": "alouette-lake-golden-ears",
+          "waterName": "Alouette Lake (Golden Ears)",
+          "waterType": "lake",
+          "lat": 49.3394981300531,
+          "lng": -122.40638961471166,
+          "bestSeason": "Mar–Jun, Sep–Nov",
+          "encounter": "High",
+          "tips": "Alternating stocking years. Wild fish also present. Fly fishing in evening."
+        },
+        {
+          "waterId": "buntzen-lake-port-moody-anmore",
+          "waterName": "Buntzen Lake (Port Moody/Anmore)",
+          "waterType": "lake",
+          "lat": 49.34796883566959,
+          "lng": -122.85975096530557,
+          "bestSeason": "Mar–Jun, Sep–Nov",
+          "encounter": "High",
+          "tips": "Wild population; actively feeds spring and fall. Fly fishing excellent."
+        },
+        {
+          "waterId": "cultus-lake-chilliwack",
+          "waterName": "Cultus Lake (Chilliwack)",
+          "waterType": "lake",
+          "lat": 49.05430084441943,
+          "lng": -121.9880188285838,
+          "bestSeason": "Mar–May, Sep–Nov",
+          "encounter": "High",
+          "tips": "Best spring & fall when water cool. Shore fishing productive. Top Fishbrain species."
+        },
+        {
+          "waterId": "hicks-lake-sasquatch-park",
+          "waterName": "Hicks Lake (Sasquatch Park)",
+          "waterType": "lake",
+          "lat": 49.34260254457529,
+          "lng": -121.70043822491552,
+          "bestSeason": "Mar–Jun, Sep–Nov",
+          "encounter": "High",
+          "tips": "Stocked. BC Parks confirms good habitat."
+        },
+        {
+          "waterId": "alice-lake-squamish",
+          "waterName": "Alice Lake (Squamish)",
+          "waterType": "lake",
+          "lat": 50.471016594596286,
+          "lng": -127.40929378036547,
+          "bestSeason": "Mar–Jun, Sep–Nov",
+          "encounter": "Medium",
+          "tips": "Present in lake system; BC Parks confirmed."
+        },
+        {
+          "waterId": "chehalis-river",
+          "waterName": "Chehalis River",
+          "waterType": "river",
+          "lat": 49.365,
+          "lng": -121.96,
+          "bestSeason": "Oct–Mar",
+          "encounter": "Medium",
+          "tips": "Active in fall/winter feeding on salmon eggs."
+        },
+        {
+          "waterId": "chilliwack-vedder-river",
+          "waterName": "Chilliwack / Vedder River",
+          "waterType": "river",
+          "lat": 49.104,
+          "lng": -121.958,
+          "bestSeason": "Nov–Mar",
+          "encounter": "Medium",
+          "tips": "Productive in winter months; feeds actively after salmon spawning."
+        },
+        {
+          "waterId": "coquitlam-river",
+          "waterName": "Coquitlam River",
+          "waterType": "river",
+          "lat": 49.278,
+          "lng": -122.835,
+          "bestSeason": "Nov–Mar",
+          "encounter": "Medium",
+          "tips": "Winter cutthroat active in lower river."
+        },
+        {
+          "waterId": "fraser-river-main-stem",
+          "waterName": "Fraser River (Main Stem)",
+          "waterType": "river",
+          "lat": 49.157,
+          "lng": -122.31,
+          "bestSeason": "Nov–Feb",
+          "encounter": "Medium",
+          "tips": "Fraser backwaters and sloughs in winter; feeds on salmon eggs."
+        },
+        {
+          "waterId": "pitt-lake-pitt-meadows",
+          "waterName": "Pitt Lake (Pitt Meadows)",
+          "waterType": "lake",
+          "lat": 49.44929855926205,
+          "lng": -122.56901729471177,
+          "bestSeason": "Mar–Jun, Sep–Nov",
+          "encounter": "Medium",
+          "tips": "Resident cutthroat in large tidal lake. Best spring & fall."
+        },
+        {
+          "waterId": "pitt-river",
+          "waterName": "Pitt River",
+          "waterType": "river",
+          "lat": 49.22,
+          "lng": -122.68,
+          "bestSeason": "Year-round",
+          "encounter": "Medium",
+          "tips": "Resident cutthroat throughout the system including Pitt Lake."
+        },
+        {
+          "waterId": "sasamat-lake-port-moody",
+          "waterName": "Sasamat Lake (Port Moody)",
+          "waterType": "lake",
+          "lat": 49.32053051159386,
+          "lng": -122.8891597258957,
+          "bestSeason": "Mar–May, Oct–Nov",
+          "encounter": "Medium",
+          "tips": "Some wild cutthroat present alongside stocked rainbows."
+        },
+        {
+          "waterId": "squamish-river",
+          "waterName": "Squamish River",
+          "waterType": "river",
+          "lat": 49.702,
+          "lng": -123.155,
+          "bestSeason": "Jan–Apr",
+          "encounter": "Medium",
+          "tips": "Active in winter alongside bull trout. Fly fishing effective."
+        },
+        {
+          "waterId": "stave-river",
+          "waterName": "Stave River",
+          "waterType": "river",
+          "lat": 49.248,
+          "lng": -122.42,
+          "bestSeason": "Nov–Feb",
+          "encounter": "Medium",
+          "tips": "Very productive winter fishery; feeds on salmon eggs. Float fishing."
+        }
+      ]
+    },
+    {
+      "name": "Dolly Varden",
+      "waters": [
+        {
+          "waterId": "cultus-lake-chilliwack",
+          "waterName": "Cultus Lake (Chilliwack)",
+          "waterType": "lake",
+          "lat": 49.05430084441943,
+          "lng": -121.9880188285838,
+          "bestSeason": "Mar–May",
+          "encounter": "Low",
+          "tips": "BC Parks confirmed. Best spring in cooler water. C&R."
+        }
+      ]
+    },
+    {
+      "name": "Dolly Varden (sea-run)",
+      "waters": [
+        {
+          "waterId": "pitt-river",
+          "waterName": "Pitt River",
+          "waterType": "river",
+          "lat": 49.22,
+          "lng": -122.68,
+          "bestSeason": "Jun–Aug",
+          "encounter": "Low",
+          "tips": "Sea-run char in upper Pitt River during freshet; guided trips recommended."
+        }
+      ]
+    },
+    {
+      "name": "Kokanee",
+      "waters": [
+        {
+          "waterId": "alouette-lake-golden-ears",
+          "waterName": "Alouette Lake (Golden Ears)",
+          "waterType": "lake",
+          "lat": 49.3394981300531,
+          "lng": -122.40638961471166,
+          "bestSeason": "Jun–Aug",
+          "encounter": "Medium",
+          "tips": "Population present; surface troll in summer evenings."
+        },
+        {
+          "waterId": "buntzen-lake-port-moody-anmore",
+          "waterName": "Buntzen Lake (Port Moody/Anmore)",
+          "waterType": "lake",
+          "lat": 49.34796883566959,
+          "lng": -122.85975096530557,
+          "bestSeason": "Jun–Aug",
+          "encounter": "Medium",
+          "tips": "Present in lake; best in summer when feeding on plankton near surface. Troll small lures."
+        }
+      ]
+    },
+    {
+      "name": "Lake Trout",
+      "waters": [
+        {
+          "waterId": "alouette-lake-golden-ears",
+          "waterName": "Alouette Lake (Golden Ears)",
+          "waterType": "lake",
+          "lat": 49.3394981300531,
+          "lng": -122.40638961471166,
+          "bestSeason": "Mar–May, Oct–Dec",
+          "encounter": "Low",
+          "tips": "Deep-water species. Spring & fall when fish shallower. Trolling/jigging deep."
+        }
+      ]
+    },
+    {
+      "name": "Largemouth Bass",
+      "waters": [
+        {
+          "waterId": "burnaby-lake",
+          "waterName": "Burnaby Lake",
+          "waterType": "lake",
+          "lat": 49.243144666675576,
+          "lng": -122.94575488894148,
+          "bestSeason": "May–Sep",
+          "encounter": "High",
+          "tips": "Good urban bass lake. Structure and weed edges. Spinnerbaits effective."
+        },
+        {
+          "waterId": "deer-lake-burnaby",
+          "waterName": "Deer Lake (Burnaby)",
+          "waterType": "lake",
+          "lat": 50.08118298582746,
+          "lng": -119.18312728470245,
+          "bestSeason": "May–Sep",
+          "encounter": "High",
+          "tips": "Well established. Multiple YouTube/forum reports. Plastic worms at weed edges."
+        }
+      ]
+    },
+    {
+      "name": "Mountain Whitefish",
+      "waters": [
+        {
+          "waterId": "stave-river",
+          "waterName": "Stave River",
+          "waterType": "river",
+          "lat": 49.248,
+          "lng": -122.42,
+          "bestSeason": "Nov–Jan",
+          "encounter": "Medium",
+          "tips": "Excellent winter whitefish fishing; often caught alongside cutthroat. Small nymphs."
+        }
+      ]
+    },
+    {
+      "name": "Northern Pikeminnow",
+      "waters": [
+        {
+          "waterId": "fraser-river-main-stem",
+          "waterName": "Fraser River (Main Stem)",
+          "waterType": "river",
+          "lat": 49.157,
+          "lng": -122.31,
+          "bestSeason": "Year-round",
+          "encounter": "Very High",
+          "tips": "Abundant tidal Fraser. Easy to catch from shore anywhere along the river."
+        },
+        {
+          "waterId": "cultus-lake-chilliwack",
+          "waterName": "Cultus Lake (Chilliwack)",
+          "waterType": "lake",
+          "lat": 49.05430084441943,
+          "lng": -121.9880188285838,
+          "bestSeason": "May–Sep",
+          "encounter": "High",
+          "tips": "Very abundant in warm months. Top Fishbrain species. Easy to catch."
+        },
+        {
+          "waterId": "alouette-lake-golden-ears",
+          "waterName": "Alouette Lake (Golden Ears)",
+          "waterType": "lake",
+          "lat": 49.3394981300531,
+          "lng": -122.40638961471166,
+          "bestSeason": "May–Sep",
+          "encounter": "Medium",
+          "tips": "Abundant throughout lake. Incidental catch on most lures."
+        },
+        {
+          "waterId": "buntzen-lake-port-moody-anmore",
+          "waterName": "Buntzen Lake (Port Moody/Anmore)",
+          "waterType": "lake",
+          "lat": 49.34796883566959,
+          "lng": -122.85975096530557,
+          "bestSeason": "May–Sep",
+          "encounter": "Medium",
+          "tips": "Abundant; will take small lures and flies. Not a target species."
+        }
+      ]
+    },
+    {
+      "name": "Peamouth Chub",
+      "waters": [
+        {
+          "waterId": "fraser-river-main-stem",
+          "waterName": "Fraser River (Main Stem)",
+          "waterType": "river",
+          "lat": 49.157,
+          "lng": -122.31,
+          "bestSeason": "Year-round",
+          "encounter": "Very High",
+          "tips": "Extremely abundant along tidal Fraser. Great beginner/kids species."
+        },
+        {
+          "waterId": "cultus-lake-chilliwack",
+          "waterName": "Cultus Lake (Chilliwack)",
+          "waterType": "lake",
+          "lat": 49.05430084441943,
+          "lng": -121.9880188285838,
+          "bestSeason": "May–Sep",
+          "encounter": "High",
+          "tips": "Abundant; active in summer months throughout lake."
+        },
+        {
+          "waterId": "buntzen-lake-port-moody-anmore",
+          "waterName": "Buntzen Lake (Port Moody/Anmore)",
+          "waterType": "lake",
+          "lat": 49.34796883566959,
+          "lng": -122.85975096530557,
+          "bestSeason": "May–Sep",
+          "encounter": "Medium",
+          "tips": "Present throughout warmer months. Incidental catch."
+        }
+      ]
+    },
+    {
+      "name": "Pink Salmon",
+      "waters": [
+        {
+          "waterId": "fraser-river-main-stem",
+          "waterName": "Fraser River (Main Stem)",
+          "waterType": "river",
+          "lat": 49.157,
+          "lng": -122.31,
+          "bestSeason": "Jul–Aug (odd years only)",
+          "encounter": "Very High",
+          "tips": "Odd years (2025, 2027…): millions return. Easiest salmon to catch for beginners."
+        },
+        {
+          "waterId": "squamish-river",
+          "waterName": "Squamish River",
+          "waterType": "river",
+          "lat": 49.702,
+          "lng": -123.155,
+          "bestSeason": "Aug–Sep (odd years)",
+          "encounter": "High",
+          "tips": "Odd years only. Accessible when glacial flows drop in late summer."
+        },
+        {
+          "waterId": "coquitlam-river",
+          "waterName": "Coquitlam River",
+          "waterType": "river",
+          "lat": 49.278,
+          "lng": -122.835,
+          "bestSeason": "Aug–Sep (odd years)",
+          "encounter": "Medium",
+          "tips": "Odd-year runs through lower Coquitlam."
+        }
+      ]
+    },
+    {
+      "name": "Prickly Sculpin",
+      "waters": [
+        {
+          "waterId": "alice-lake-squamish",
+          "waterName": "Alice Lake (Squamish)",
+          "waterType": "lake",
+          "lat": 50.471016594596286,
+          "lng": -127.40929378036547,
+          "bestSeason": "Year-round",
+          "encounter": "Low",
+          "tips": "Bottom-dwelling native species. Present but rarely targeted."
+        }
+      ]
+    },
+    {
+      "name": "Pumpkinseed",
+      "waters": [
+        {
+          "waterId": "lafarge-lake-coquitlam",
+          "waterName": "Lafarge Lake (Coquitlam)",
+          "waterType": "lake",
+          "lat": 49.28648472267311,
+          "lng": -122.78891975080467,
+          "bestSeason": "May–Aug",
+          "encounter": "High",
+          "tips": "Listed as top-3 species by Fishbrain reports. Popular kids fish. Weed edges."
+        },
+        {
+          "waterId": "deer-lake-burnaby",
+          "waterName": "Deer Lake (Burnaby)",
+          "waterType": "lake",
+          "lat": 50.08118298582746,
+          "lng": -119.18312728470245,
+          "bestSeason": "May–Aug",
+          "encounter": "Medium",
+          "tips": "Present in shallow weedy areas. Good beginner target."
+        }
+      ]
+    },
+    {
+      "name": "Pumpkinseed / Bluegill",
+      "waters": [
+        {
+          "waterId": "burnaby-lake",
+          "waterName": "Burnaby Lake",
+          "waterType": "lake",
+          "lat": 49.243144666675576,
+          "lng": -122.94575488894148,
+          "bestSeason": "May–Aug",
+          "encounter": "Medium",
+          "tips": "Abundant panfish in shallow weedy areas."
+        }
+      ]
+    },
+    {
+      "name": "Rainbow Trout",
+      "waters": [
+        {
+          "waterId": "alice-lake-squamish",
+          "waterName": "Alice Lake (Squamish)",
+          "waterType": "lake",
+          "lat": 50.471016594596286,
+          "lng": -127.40929378036547,
+          "bestSeason": "Mar–Jun, Sep–Nov",
+          "encounter": "Very High",
+          "tips": "Stocked annually by FFSBC. Alice Lake itself primary stocking lake."
+        },
+        {
+          "waterId": "alouette-lake-golden-ears",
+          "waterName": "Alouette Lake (Golden Ears)",
+          "waterType": "lake",
+          "lat": 49.3394981300531,
+          "lng": -122.40638961471166,
+          "bestSeason": "Mar–Jun, Sep–Nov",
+          "encounter": "Very High",
+          "tips": "Alternately stocked with cutthroat & rainbow. Large lake — boat fishing productive."
+        },
+        {
+          "waterId": "buntzen-lake-port-moody-anmore",
+          "waterName": "Buntzen Lake (Port Moody/Anmore)",
+          "waterType": "lake",
+          "lat": 49.34796883566959,
+          "lng": -122.85975096530557,
+          "bestSeason": "Mar–Jun, Sep–Nov",
+          "encounter": "Very High",
+          "tips": "Stocked + wild population. Consistently productive. Long floating dock access."
+        },
+        {
+          "waterId": "como-lake-coquitlam",
+          "waterName": "Como Lake (Coquitlam)",
+          "waterType": "lake",
+          "lat": 49.2601106214572,
+          "lng": -122.85807837556686,
+          "bestSeason": "Mar–Jun, Sep–Dec",
+          "encounter": "Very High",
+          "tips": "Stocked spring & fall. Best months Mar–Jun and Sep–Dec. Easy transit access."
+        },
+        {
+          "waterId": "lafarge-lake-coquitlam",
+          "waterName": "Lafarge Lake (Coquitlam)",
+          "waterType": "lake",
+          "lat": 49.28648472267311,
+          "lng": -122.78891975080467,
+          "bestSeason": "Mar–May, Sep–Nov",
+          "encounter": "Very High",
+          "tips": "Heavily stocked spring & fall by FFSBC. #1 species. Very easy to catch post-stocking."
+        },
+        {
+          "waterId": "sasamat-lake-port-moody",
+          "waterName": "Sasamat Lake (Port Moody)",
+          "waterType": "lake",
+          "lat": 49.32053051159386,
+          "lng": -122.8891597258957,
+          "bestSeason": "Mar–Jun, Sep–Nov",
+          "encounter": "Very High",
+          "tips": "Stocked by FFSBC. Long floating dock. Very accessible. Productive post-stocking."
+        },
+        {
+          "waterId": "deer-lake-burnaby",
+          "waterName": "Deer Lake (Burnaby)",
+          "waterType": "lake",
+          "lat": 50.08118298582746,
+          "lng": -119.18312728470245,
+          "bestSeason": "Mar–May, Oct–Nov",
+          "encounter": "High",
+          "tips": "Stocked by Fraser Valley Trout Hatchery. Good dock & shore access."
+        },
+        {
+          "waterId": "hicks-lake-sasquatch-park",
+          "waterName": "Hicks Lake (Sasquatch Park)",
+          "waterType": "lake",
+          "lat": 49.34260254457529,
+          "lng": -121.70043822491552,
+          "bestSeason": "Mar–Jun, Sep–Nov",
+          "encounter": "High",
+          "tips": "Stocked with cutthroat & rainbow trout per BC Parks. Deepest lake in Sasquatch Park."
+        },
+        {
+          "waterId": "coquitlam-river",
+          "waterName": "Coquitlam River",
+          "waterType": "river",
+          "lat": 49.278,
+          "lng": -122.835,
+          "bestSeason": "Mar–Jun",
+          "encounter": "Medium",
+          "tips": "Spring trout fishing in upper sections."
+        },
+        {
+          "waterId": "cultus-lake-chilliwack",
+          "waterName": "Cultus Lake (Chilliwack)",
+          "waterType": "lake",
+          "lat": 49.05430084441943,
+          "lng": -121.9880188285838,
+          "bestSeason": "Mar–Jun",
+          "encounter": "Medium",
+          "tips": "Present; stocked in some years. BC Parks confirms species."
+        },
+        {
+          "waterId": "squamish-river",
+          "waterName": "Squamish River",
+          "waterType": "river",
+          "lat": 49.702,
+          "lng": -123.155,
+          "bestSeason": "Jan–Apr",
+          "encounter": "Medium",
+          "tips": "Resident fish active in winter and early spring."
+        }
+      ]
+    },
+    {
+      "name": "Smallmouth Bass",
+      "waters": [
+        {
+          "waterId": "cultus-lake-chilliwack",
+          "waterName": "Cultus Lake (Chilliwack)",
+          "waterType": "lake",
+          "lat": 49.05430084441943,
+          "lng": -121.9880188285838,
+          "bestSeason": "May–Sep",
+          "encounter": "High",
+          "tips": "Listed as top Fishbrain species. Active in warm months around structure."
+        }
+      ]
+    },
+    {
+      "name": "Smelt",
+      "waters": [
+        {
+          "waterId": "hicks-lake-sasquatch-park",
+          "waterName": "Hicks Lake (Sasquatch Park)",
+          "waterType": "lake",
+          "lat": 49.34260254457529,
+          "lng": -121.70043822491552,
+          "bestSeason": "Nov–Feb",
+          "encounter": "Low",
+          "tips": "BC Parks confirms smelt habitat present."
+        }
+      ]
+    },
+    {
+      "name": "Sockeye Salmon",
+      "waters": [
+        {
+          "waterId": "fraser-river-main-stem",
+          "waterName": "Fraser River (Main Stem)",
+          "waterType": "river",
+          "lat": 49.157,
+          "lng": -122.31,
+          "bestSeason": "Jul–Aug",
+          "encounter": "Medium",
+          "tips": "Openings fluctuate annually with DFO assessments. Huge in dominant return years."
+        }
+      ]
+    },
+    {
+      "name": "Steelhead",
+      "waters": [
+        {
+          "waterId": "chehalis-river",
+          "waterName": "Chehalis River",
+          "waterType": "river",
+          "lat": 49.365,
+          "lng": -121.96,
+          "bestSeason": "Dec–Mar",
+          "encounter": "Low",
+          "tips": "Winter steelhead present; C&R only."
+        },
+        {
+          "waterId": "coquitlam-river",
+          "waterName": "Coquitlam River",
+          "waterType": "river",
+          "lat": 49.278,
+          "lng": -122.835,
+          "bestSeason": "Dec–Apr",
+          "encounter": "Low",
+          "tips": "Limited steelhead run; C&R only."
+        },
+        {
+          "waterId": "stave-river",
+          "waterName": "Stave River",
+          "waterType": "river",
+          "lat": 49.248,
+          "lng": -122.42,
+          "bestSeason": "Dec–Mar",
+          "encounter": "Low",
+          "tips": "Limited returns but present. C&R only. Low-pressure fishery."
+        }
+      ]
+    },
+    {
+      "name": "Sturgeon",
+      "waters": [
+        {
+          "waterId": "pitt-lake-pitt-meadows",
+          "waterName": "Pitt Lake (Pitt Meadows)",
+          "waterType": "lake",
+          "lat": 49.44929855926205,
+          "lng": -122.56901729471177,
+          "bestSeason": "Year-round",
+          "encounter": "Medium",
+          "tips": "Connected to Pitt River system. Sturgeon move through. C&R."
+        },
+        {
+          "waterId": "hicks-lake-sasquatch-park",
+          "waterName": "Hicks Lake (Sasquatch Park)",
+          "waterType": "lake",
+          "lat": 49.34260254457529,
+          "lng": -121.70043822491552,
+          "bestSeason": "Year-round",
+          "encounter": "Low",
+          "tips": "BC Parks lists sturgeon as present. Unusual for a small lake — likely juvenile/seasonal."
+        }
+      ]
+    },
+    {
+      "name": "White Sturgeon",
+      "waters": [
+        {
+          "waterId": "fraser-river-main-stem",
+          "waterName": "Fraser River (Main Stem)",
+          "waterType": "river",
+          "lat": 49.157,
+          "lng": -122.31,
+          "bestSeason": "Year-round (peak Apr–Nov)",
+          "encounter": "High",
+          "tips": "Catch & release only. Best from boat near Mission/Chilliwack. Year-round fishery."
+        },
+        {
+          "waterId": "pitt-river",
+          "waterName": "Pitt River",
+          "waterType": "river",
+          "lat": 49.22,
+          "lng": -122.68,
+          "bestSeason": "Year-round",
+          "encounter": "Medium",
+          "tips": "Sturgeon present throughout; check regulations for tidal section closures."
+        }
+      ]
+    },
+    {
+      "name": "Winter Steelhead",
+      "waters": [
+        {
+          "waterId": "chilliwack-vedder-river",
+          "waterName": "Chilliwack / Vedder River",
+          "waterType": "river",
+          "lat": 49.104,
+          "lng": -121.958,
+          "bestSeason": "Dec–Apr (peak Feb–Mar)",
+          "encounter": "Low",
+          "tips": "Top steelhead river in lower mainland. C&R only. Guided trips recommended."
+        },
+        {
+          "waterId": "squamish-river",
+          "waterName": "Squamish River",
+          "waterType": "river",
+          "lat": 49.702,
+          "lng": -123.155,
+          "bestSeason": "Dec–Apr (peak Mar–Apr)",
+          "encounter": "Low",
+          "tips": "Winter-run only. Best effort March–April. Fly fishing destination."
+        }
+      ]
+    }
+  ]
+}
