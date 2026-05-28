@@ -96,8 +96,7 @@ async function downloadFile(fileTitle: string): Promise<Buffer | null> {
 
 async function fetchAndConvert(entry: (typeof SPECIES_FILES)[0]) {
   const outPath = path.join(OUT_DIR, `${entry.slug}.webp`);
-  const force = process.argv.includes("--force");
-  if (!force && (await exists(outPath))) {
+  if (await exists(outPath)) {
     console.log(`  skip ${entry.slug}.webp (exists)`);
     return entry.fileTitles[0]!;
   }
@@ -120,11 +119,7 @@ async function fetchAndConvert(entry: (typeof SPECIES_FILES)[0]) {
   if (!buf) throw new Error(`No image for ${entry.slug}: ${entry.fileTitles.join(", ")}`);
 
   await sharp(buf)
-    .resize(SIZE, SIZE, {
-      fit: "contain",
-      position: "centre",
-      background: { r: 30, g: 41, b: 59, alpha: 1 },
-    })
+    .resize(SIZE, SIZE, { fit: "cover", position: "centre" })
     .webp({ quality: 82 })
     .toFile(outPath);
   console.log(`  ${entry.slug}.webp ← ${usedFile}`);

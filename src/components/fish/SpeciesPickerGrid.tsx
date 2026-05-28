@@ -30,17 +30,15 @@ function SpeciesTile({
       onClick={onSelect}
       className="flex flex-col gap-2 text-left transition-opacity hover:opacity-90"
     >
-      <div className="relative aspect-square w-full overflow-hidden rounded-xl border border-border bg-muted/80">
-        <div className="absolute inset-2">
-          <Image
-            src={src}
-            alt={name}
-            fill
-            className="object-contain"
-            sizes="(max-width: 640px) 33vw, 25vw"
-            onError={() => setSrc(SPECIES_IMAGE_FALLBACK)}
-          />
-        </div>
+      <div className="relative aspect-square w-full overflow-hidden rounded-xl border border-border bg-muted">
+        <Image
+          src={src}
+          alt={name}
+          fill
+          className="object-cover"
+          sizes="(max-width: 640px) 33vw, 25vw"
+          onError={() => setSrc(SPECIES_IMAGE_FALLBACK)}
+        />
       </div>
       <span
         className={cn(

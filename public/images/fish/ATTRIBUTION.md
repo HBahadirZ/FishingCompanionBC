@@ -25,10 +25,10 @@ Images are used under the licenses listed below. Sources: https://commons.wikime
 
 ## chum-salmon.webp
 - **Subject:** Chum salmon
-- **File:** Chum salmon dead.jpg
+- **File:** Wikipedia:Chum salmon
 - **Author:** USFWS
 - **License:** Public domain
-- **Source:** https://commons.wikimedia.org/wiki/File:Chum_salmon_dead.jpg
+- **Source:** https://commons.wikimedia.org/wiki/File:Wikipedia:Chum_salmon
 
 ## coho-salmon.webp
 - **Subject:** Coho salmon
@@ -39,52 +39,52 @@ Images are used under the licenses listed below. Sources: https://commons.wikime
 
 ## common-carp.webp
 - **Subject:** Common carp
-- **File:** Cyprinus carpio.jpeg
+- **File:** Wikipedia:Common carp
 - **Author:** Karelj
 - **License:** CC BY-SA 3.0
-- **Source:** https://commons.wikimedia.org/wiki/File:Cyprinus_carpio.jpeg
+- **Source:** https://commons.wikimedia.org/wiki/File:Wikipedia:Common_carp
 
 ## crappie-black.webp
 - **Subject:** Black crappie
-- **File:** Pomoxis nigromaculatus.jpg
+- **File:** Wikipedia:Black crappie
 - **Author:** USFWS
 - **License:** Public domain
-- **Source:** https://commons.wikimedia.org/wiki/File:Pomoxis_nigromaculatus.jpg
+- **Source:** https://commons.wikimedia.org/wiki/File:Wikipedia:Black_crappie
 
 ## cutthroat-trout.webp
 - **Subject:** Cutthroat trout
-- **File:** Oncorhynchus clarkii.jpg
+- **File:** Wikipedia:Cutthroat trout
 - **Author:** USFWS
 - **License:** Public domain
-- **Source:** https://commons.wikimedia.org/wiki/File:Oncorhynchus_clarkii.jpg
+- **Source:** https://commons.wikimedia.org/wiki/File:Wikipedia:Cutthroat_trout
 
 ## dolly-varden.webp
 - **Subject:** Dolly Varden
-- **File:** Dolly Varden char.jpg
+- **File:** Wikipedia:Dolly Varden trout
 - **Author:** USFWS
 - **License:** Public domain
-- **Source:** https://commons.wikimedia.org/wiki/File:Dolly_Varden_char.jpg
+- **Source:** https://commons.wikimedia.org/wiki/File:Wikipedia:Dolly_Varden_trout
 
 ## kokanee.webp
 - **Subject:** Kokanee
-- **File:** Oncorhynchus nerka.jpg
+- **File:** Wikipedia:Sockeye salmon
 - **Author:** USFWS
 - **License:** Public domain
-- **Source:** https://commons.wikimedia.org/wiki/File:Oncorhynchus_nerka.jpg
+- **Source:** https://commons.wikimedia.org/wiki/File:Wikipedia:Sockeye_salmon
 
 ## lake-trout.webp
 - **Subject:** Lake trout
-- **File:** Salvelinus namaycush.jpg
+- **File:** Wikipedia:Lake trout
 - **Author:** USFWS
 - **License:** Public domain
-- **Source:** https://commons.wikimedia.org/wiki/File:Salvelinus_namaycush.jpg
+- **Source:** https://commons.wikimedia.org/wiki/File:Wikipedia:Lake_trout
 
 ## largemouth-bass.webp
 - **Subject:** Largemouth bass
-- **File:** Micropterus salmoides.jpg
+- **File:** Wikipedia:Largemouth bass
 - **Author:** USFWS
 - **License:** Public domain
-- **Source:** https://commons.wikimedia.org/wiki/File:Micropterus_salmoides.jpg
+- **Source:** https://commons.wikimedia.org/wiki/File:Wikipedia:Largemouth_bass
 
 ## mountain-whitefish.webp
 - **Subject:** Mountain whitefish
@@ -95,66 +95,66 @@ Images are used under the licenses listed below. Sources: https://commons.wikime
 
 ## northern-pikeminnow.webp
 - **Subject:** Northern pikeminnow
-- **File:** Ptychocheilus oregonensis.jpg
+- **File:** Wikipedia:Northern pikeminnow
 - **Author:** USFWS
 - **License:** Public domain
-- **Source:** https://commons.wikimedia.org/wiki/File:Ptychocheilus_oregonensis.jpg
+- **Source:** https://commons.wikimedia.org/wiki/File:Wikipedia:Northern_pikeminnow
 
 ## peamouth-chub.webp
 - **Subject:** Peamouth chub
-- **File:** Mylocheilus caurinus.jpg
+- **File:** Wikipedia:Peamouth
 - **Author:** USFWS
 - **License:** Public domain
-- **Source:** https://commons.wikimedia.org/wiki/File:Mylocheilus_caurinus.jpg
+- **Source:** https://commons.wikimedia.org/wiki/File:Wikipedia:Peamouth
 
 ## pink-salmon.webp
 - **Subject:** Pink salmon
-- **File:** Oncorhynchus gorbuscha.jpg
+- **File:** Wikipedia:Pink salmon
 - **Author:** USFWS
 - **License:** Public domain
-- **Source:** https://commons.wikimedia.org/wiki/File:Oncorhynchus_gorbuscha.jpg
+- **Source:** https://commons.wikimedia.org/wiki/File:Wikipedia:Pink_salmon
 
 ## prickly-sculpin.webp
 - **Subject:** Prickly sculpin
-- **File:** Cottus asper.jpg
+- **File:** Wikipedia:Prickly sculpin
 - **Author:** USFWS
 - **License:** Public domain
-- **Source:** https://commons.wikimedia.org/wiki/File:Cottus_asper.jpg
+- **Source:** https://commons.wikimedia.org/wiki/File:Wikipedia:Prickly_sculpin
 
 ## pumpkinseed-bluegill.webp
 - **Subject:** Pumpkinseed
-- **File:** Lepomis gibbosus 1.jpg
+- **File:** Wikipedia:Pumpkinseed
 - **Author:** USFWS
 - **License:** Public domain
-- **Source:** https://commons.wikimedia.org/wiki/File:Lepomis_gibbosus_1.jpg
+- **Source:** https://commons.wikimedia.org/wiki/File:Wikipedia:Pumpkinseed
 
 ## rainbow-trout.webp
 - **Subject:** Rainbow trout
-- **File:** Oncorhynchus mykiss.jpg
+- **File:** Rainbow trout.png
 - **Author:** USFWS
 - **License:** Public domain
-- **Source:** https://commons.wikimedia.org/wiki/File:Oncorhynchus_mykiss.jpg
+- **Source:** https://commons.wikimedia.org/wiki/File:Rainbow_trout.png
 
 ## smallmouth-bass.webp
 - **Subject:** Smallmouth bass
-- **File:** Micropterus dolomieu.jpg
+- **File:** Wikipedia:Smallmouth bass
 - **Author:** USFWS
 - **License:** Public domain
-- **Source:** https://commons.wikimedia.org/wiki/File:Micropterus_dolomieu.jpg
+- **Source:** https://commons.wikimedia.org/wiki/File:Wikipedia:Smallmouth_bass
 
 ## smelt.webp
 - **Subject:** Surf smelt
-- **File:** Hypomesus pretiosus.jpg
+- **File:** Wikipedia:Surf smelt
 - **Author:** WDFW
 - **License:** CC BY 2.0
-- **Source:** https://commons.wikimedia.org/wiki/File:Hypomesus_pretiosus.jpg
+- **Source:** https://commons.wikimedia.org/wiki/File:Wikipedia:Surf_smelt
 
 ## sockeye-salmon.webp
 - **Subject:** Sockeye salmon
-- **File:** Sockeye salmon.jpg
+- **File:** Wikipedia:Sockeye salmon
 - **Author:** USFWS
 - **License:** Public domain
-- **Source:** https://commons.wikimedia.org/wiki/File:Sockeye_salmon.jpg
+- **Source:** https://commons.wikimedia.org/wiki/File:Wikipedia:Sockeye_salmon
 
 ## steelhead.webp
 - **Subject:** Steelhead
