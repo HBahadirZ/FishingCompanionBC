@@ -1,5 +1,6 @@
 import * as cheerio from "cheerio";
 import { createHash } from "crypto";
+import { formatStockingLakeName } from "@/lib/data/stocking-summary";
 import type { StockingEvent } from "@/lib/types";
 
 const STOCKING_URL = "https://www.gofishbc.com/stocked-fish/";
@@ -12,29 +13,29 @@ export function parseStockingHtml(html: string): StockingEvent[] {
   const $ = cheerio.load(html);
   const events: StockingEvent[] = [];
 
-  $("table tbody tr, .stocked-fish-row, article").each((_, el) => {
+  $("table tbody tr").each((rowIndex, el) => {
     const row = $(el);
     const cells = row.find("td");
-    const lake =
-      cells.eq(0).text().trim() ||
-      row.find("h2, h3, .lake-name").first().text().trim();
-    if (!lake || lake.length < 2) return;
+    if (cells.length < 6) return;
 
-    const region =
-      cells.eq(1).text().trim() ||
-      row.find(".region").text().trim() ||
-      "BC";
-    const species = cells.eq(2).text().trim() || "Rainbow Trout";
-    const countText = cells.eq(3).text().trim();
-    const count = parseInt(countText.replace(/\D/g, ""), 10) || 0;
     const date =
-      cells.eq(4).text().trim() ||
+      cells.eq(0).text().trim() ||
       row.find("time").attr("datetime") ||
-      row.find(".date").text().trim() ||
-      new Date().toISOString().slice(0, 10);
+      "";
+    const waterbody = cells.eq(1).text().trim();
+    if (!waterbody || waterbody.length < 2) return;
+
+    const town = cells.eq(2).text().trim();
+    const species = cells.eq(3).text().trim() || "Rainbow Trout";
+    const region = cells.eq(4).text().trim() || town || "BC";
+    const countText = cells.eq(8).text().trim() || cells.eq(5).text().trim();
+    const count = parseInt(countText.replace(/\D/g, ""), 10) || 0;
+
+    const lake = formatStockingLakeName(waterbody);
+    const isoDate = normalizeStockingDate(date);
 
     const id = createHash("md5")
-      .update(`${lake}-${region}-${species}-${date}-${count}`)
+      .update(`${rowIndex}-${lake}-${region}-${species}-${isoDate}-${count}`)
       .digest("hex")
       .slice(0, 12);
 
@@ -44,8 +45,7 @@ export function parseStockingHtml(html: string): StockingEvent[] {
       region,
       species,
       count,
-      date,
-      directions: row.find("a").attr("href") || undefined,
+      date: isoDate,
     });
   });
 
@@ -54,6 +54,16 @@ export function parseStockingHtml(html: string): StockingEvent[] {
   }
 
   return events;
+}
+
+function normalizeStockingDate(raw: string): string {
+  const trimmed = raw.trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
+  const parsed = new Date(trimmed);
+  if (!Number.isNaN(parsed.getTime())) {
+    return parsed.toISOString().slice(0, 10);
+  }
+  return new Date().toISOString().slice(0, 10);
 }
 
 export async function fetchStockingEvents(): Promise<{
@@ -83,6 +93,9 @@ export function diffStocking(
 }
 
 export function getSampleStockingEvents(): StockingEvent[] {
+  const lastWeek = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)
+    .toISOString()
+    .slice(0, 10);
   const today = new Date().toISOString().slice(0, 10);
   return [
     {
@@ -104,6 +117,16 @@ export function getSampleStockingEvents(): StockingEvent[] {
       date: today,
       lat: 49.22,
       lng: -122.35,
+    },
+    {
+      id: "sample-lm-lafarge",
+      lake: "Lafarge Lake",
+      region: "Fraser Valley",
+      species: "Rainbow Trout",
+      count: 2000,
+      date: lastWeek,
+      lat: 49.2865,
+      lng: -122.7889,
     },
     {
       id: "sample-vi-1",

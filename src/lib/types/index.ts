@@ -11,9 +11,26 @@ export interface StockingEvent {
   lng?: number;
 }
 
+export interface LastStockingInfo {
+  lake: string;
+  date: string;
+  species: string;
+  count: number;
+  region: string;
+}
+
 export interface StockingResponse {
   events: StockingEvent[];
   lastUpdated: string;
+  lastByLake?: Record<string, LastStockingInfo>;
+  /** Total events in dataset (list may be truncated). */
+  total?: number;
+}
+
+export interface StockingSummaryResponse {
+  lastUpdated: string;
+  lastByLake?: Record<string, LastStockingInfo>;
+  total: number;
 }
 
 export interface RegulationZoneProperties {

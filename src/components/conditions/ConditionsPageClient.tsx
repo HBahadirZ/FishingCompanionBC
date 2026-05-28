@@ -48,20 +48,52 @@ export function ConditionsPageClient() {
       setLoading(true);
       setError(null);
       try {
+        let loadLat = lat;
+        let loadLng = lng;
+
         if (navigator.geolocation && center[0] === -125) {
-          navigator.geolocation.getCurrentPosition(
-            (p) => {
-              if (!cancelled) {
-                setLat(p.coords.latitude);
-                setLng(p.coords.longitude);
-              }
-            },
-            () => {},
-            { timeout: 3000 },
-          );
+          await new Promise<void>((resolve) => {
+            navigator.geolocation.getCurrentPosition(
+              (p) => {
+                if (!cancelled) {
+                  loadLat = p.coords.latitude;
+                  loadLng = p.coords.longitude;
+                  setLat(loadLat);
+                  setLng(loadLng);
+                }
+                resolve();
+              },
+              () => resolve(),
+              { timeout: 2500, maximumAge: 300_000 },
+            );
+          });
         }
 
-        const weather = await fetchWeather(lat, lng);
+        const stations = await loadTideStations();
+        const nearest = findNearestStation(stations, loadLat, loadLng);
+        const inland = !nearest || nearest.distanceKm > 50;
+
+        const from = new Date();
+        from.setHours(0, 0, 0, 0);
+        const to = new Date(from);
+        to.setDate(to.getDate() + 2);
+
+        const [weather, tides] = await Promise.all([
+          fetchWeather(loadLat, loadLng),
+          !inland && nearest
+            ? fetchTides(
+                nearest.station.id,
+                from.toISOString(),
+                to.toISOString(),
+              )
+            : Promise.resolve([] as TideEvent[]),
+        ]);
+
+        if (cancelled) return;
+
+        setIsInland(inland);
+        setTideEvents(tides);
+
         const now = new Date();
         const todayIdx = weather.hourly.findIndex((h) =>
           h.time.startsWith(now.toISOString().slice(0, 10)),
@@ -69,27 +101,14 @@ export function ConditionsPageClient() {
         const idx = todayIdx >= 0 ? todayIdx : 0;
         const current = weather.hourly[idx];
         const prev = weather.hourly[Math.max(0, idx - 3)] ?? current;
+        setPressureDetail(
+          classifyPressureTrend(current.pressureMsl, prev.pressureMsl).replace(
+            /_/g,
+            " ",
+          ),
+        );
 
-        const stations = await loadTideStations();
-        const nearest = findNearestStation(stations, lat, lng);
-        const inland = !nearest || nearest.distanceKm > 50;
-        setIsInland(inland);
-
-        let tides: TideEvent[] = [];
-        if (!inland && nearest) {
-          const from = new Date();
-          from.setHours(0, 0, 0, 0);
-          const to = new Date(from);
-          to.setDate(to.getDate() + 2);
-          tides = await fetchTides(
-            nearest.station.id,
-            from.toISOString(),
-            to.toISOString(),
-          );
-          setTideEvents(tides);
-        }
-
-        const solunar = getSolunarPeriod(now, lat, lng);
+        const solunar = getSolunarPeriod(now, loadLat, loadLng);
         const factorScores = computeFactorScores({
           pressureMsl: current.pressureMsl,
           pressureMslPrevious: prev.pressureMsl,
@@ -122,8 +141,8 @@ export function ConditionsPageClient() {
         const timeline = computeHourlyTimeline({
           pressureMslPrevious: prev.pressureMsl,
           hours: todayHours,
-          lat,
-          lng,
+          lat: loadLat,
+          lng: loadLng,
           tideEvents: tides,
           isInland: inland,
         });
@@ -140,7 +159,7 @@ export function ConditionsPageClient() {
             cloudCover: h.cloudCover,
             windSpeedKmh: h.windSpeedKmh,
             temperatureC: h.temperatureC,
-            solunar: getSolunarPeriod(new Date(h.time), lat, lng),
+            solunar: getSolunarPeriod(new Date(h.time), loadLat, loadLng),
             tideEvents: tides,
             isInland: inland,
           });
@@ -162,22 +181,6 @@ export function ConditionsPageClient() {
 
   const bestWindow = useMemo(() => findBestWindow(hourly), [hourly]);
   const [pressureDetail, setPressureDetail] = useState("—");
-
-  useEffect(() => {
-    if (!factors) return;
-    fetchWeather(lat, lng)
-      .then((w) => {
-        const idx = 0;
-        const c = w.hourly[idx];
-        const p = w.hourly[Math.max(0, idx - 3)];
-        if (c && p) {
-          setPressureDetail(
-            classifyPressureTrend(c.pressureMsl, p.pressureMsl).replace(/_/g, " "),
-          );
-        }
-      })
-      .catch(() => {});
-  }, [factors, lat, lng]);
 
   const factorCards = factors
     ? [

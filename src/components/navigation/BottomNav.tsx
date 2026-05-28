@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
-import { Map, Fish, BookOpen, CloudSun, Bell } from "lucide-react";
+import { Map, Fish, BookOpen, CloudSun, Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const tabs = [
@@ -11,7 +11,7 @@ const tabs = [
   { href: "/stocking", label: "Fish", icon: Fish },
   { href: "/logbook", label: "Log", icon: BookOpen },
   { href: "/conditions", label: "Cond", icon: CloudSun },
-  { href: "/alerts", label: "Alerts", icon: Bell },
+  { href: "/settings", label: "Settings", icon: Settings },
 ] as const;
 
 export function BottomNav() {

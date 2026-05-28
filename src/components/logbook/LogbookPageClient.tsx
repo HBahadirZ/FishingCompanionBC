@@ -13,6 +13,7 @@ import { getDb } from "@/lib/db/logbook";
 import { exportCsv, exportJson, exportPdf, parseImportJson } from "@/lib/logbook/export";
 import { fetchWeather } from "@/lib/weather/open-meteo";
 import { toast } from "@/hooks/use-toast";
+import { loadWatersIndexClient } from "@/lib/data/waters-client";
 import type { LogbookEntry, WaterIndexEntry } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -35,10 +36,7 @@ export function LogbookPageClient() {
   );
 
   useEffect(() => {
-    fetch("/data/waters/waters-index.json")
-      .then((r) => r.json())
-      .then(setWaters)
-      .catch(() => setWaters([]));
+    loadWatersIndexClient().then(setWaters).catch(() => setWaters([]));
   }, []);
 
   useEffect(() => {

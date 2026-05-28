@@ -4,16 +4,33 @@
  */
 import { mkdir, writeFile } from "fs/promises";
 import path from "path";
+import { lakeDisplayName } from "../src/lib/data/waters-geo";
+import {
+  applyCuratedLakeCorrections,
+  getSampleLakesGeojson,
+  getSampleWatersIndex,
+} from "../src/lib/data/sample-waters";
 import { getSampleStockingEvents } from "../src/lib/scrapers/gofishbc";
 
 const LAKES_URL =
   "https://delivery.maps.gov.bc.ca/arcgis/rest/services/whse/bcgw_pub_whse_basemapping/MapServer/20/query";
-// FWA Rivers (linear) — layer index on basemapping MapServer
+// Freshwater Atlas Rivers (linear)
 const RIVERS_URL =
-  "https://delivery.maps.gov.bc.ca/arcgis/rest/services/whse/bcgw_pub_whse_basemapping/MapServer/24/query";
+  "https://delivery.maps.gov.bc.ca/arcgis/rest/services/whse/bcgw_pub_whse_basemapping/MapServer/17/query";
+
+/** Regional envelopes [minLng, minLat, maxLng, maxLat] — urban & popular fishing areas */
+const REGIONAL_BBOXES: Array<{ label: string; bbox: [number, number, number, number] }> =
+  [
+    { label: "Lower Mainland", bbox: [-123.35, 49.0, -122.0, 49.55] },
+    { label: "Fraser Valley", bbox: [-122.75, 48.85, -121.35, 49.55] },
+    { label: "Okanagan", bbox: [-120.5, 49.0, -118.75, 50.5] },
+    { label: "Victoria", bbox: [-123.75, 48.35, -123.2, 48.55] },
+    { label: "Vancouver Island", bbox: [-125.0, 48.8, -123.2, 50.2] },
+    { label: "Thompson-Nicola", bbox: [-121.5, 50.3, -119.2, 51.5] },
+  ];
 
 const OUT = path.join(process.cwd(), "public", "data");
-const PAGE_SIZE = 1000;
+const PAGE_SIZE = 50;
 
 interface ArcGISResponse {
   features: Array<{
@@ -29,7 +46,9 @@ async function fetchLayer(
 ): Promise<ArcGISResponse> {
   const params = new URLSearchParams({
     where: "1=1",
-    outFields: "GNIS_NAME_1,AREA_HA,WATERBODY_KEY,OBJECTID,FWA_WATERSHED_CODE",
+    orderByFields: "AREA_HA DESC",
+    outFields:
+      "GNIS_NAME_1,GNIS_NAME_2,AREA_HA,WATERBODY_KEY,OBJECTID,FWA_WATERSHED_CODE",
     returnGeometry: "true",
     f: "geojson",
     resultOffset: String(offset),
@@ -41,22 +60,98 @@ async function fetchLayer(
   return res.json() as Promise<ArcGISResponse>;
 }
 
-async function fetchAllFeatures(baseUrl: string) {
+const MIN_LAKE_AREA_HA = 25;
+const REGIONAL_MIN_LAKE_HA = 3;
+const TARGET_LAKE_COUNT = process.env.FULL_BC_FETCH === "1" ? 50_000 : 1200;
+const REGIONAL_LAKE_CAP = 400;
+const REGIONAL_RIVER_CAP = 300;
+
+function featureObjectId(f: ArcGISResponse["features"][0]): number | string {
+  const id = f.properties?.OBJECTID ?? f.properties?.objectId;
+  if (id === undefined || id === null || id === "") return "";
+  return typeof id === "number" || typeof id === "string" ? id : String(id);
+}
+
+function mergeByObjectId(
+  target: Map<string | number, ArcGISResponse["features"][0]>,
+  incoming: ArcGISResponse["features"],
+) {
+  for (const f of incoming) {
+    const id = featureObjectId(f);
+    if (id === "") continue;
+    target.set(id, f);
+  }
+}
+
+async function fetchAllFeatures(baseUrl: string, minAreaHa = MIN_LAKE_AREA_HA) {
   const features: ArcGISResponse["features"] = [];
   let offset = 0;
   let exceeded = true;
-  const maxPages = process.env.FULL_BC_FETCH === "1" ? 500 : 3;
+  const maxPages = process.env.FULL_BC_FETCH === "1" ? 500 : 24;
 
   while (exceeded && offset / PAGE_SIZE < maxPages) {
     console.log(`Fetching offset ${offset}...`);
     const page = await fetchLayer(baseUrl, offset);
-    features.push(...(page.features ?? []));
+    const pageFeatures = page.features ?? [];
+    for (const f of pageFeatures) {
+      const area = Number(f.properties?.AREA_HA ?? 0);
+      if (area >= minAreaHa) features.push(f);
+    }
     exceeded = !!page.exceededTransferLimit;
     offset += PAGE_SIZE;
-    if (!page.features?.length) break;
+    if (!pageFeatures.length) break;
+    if (features.length >= TARGET_LAKE_COUNT) break;
   }
 
   return features;
+}
+
+async function fetchInBbox(
+  baseUrl: string,
+  bbox: [number, number, number, number],
+  options: {
+    minAreaHa: number;
+    maxFeatures: number;
+    where?: string;
+    label: string;
+  },
+): Promise<ArcGISResponse["features"]> {
+  const [minLng, minLat, maxLng, maxLat] = bbox;
+  const features: ArcGISResponse["features"] = [];
+  let offset = 0;
+
+  while (features.length < options.maxFeatures) {
+    const where =
+      options.where ??
+      `AREA_HA >= ${options.minAreaHa}`;
+    const params = new URLSearchParams({
+      where,
+      geometry: `${minLng},${minLat},${maxLng},${maxLat}`,
+      geometryType: "esriGeometryEnvelope",
+      inSR: "4326",
+      spatialRel: "esriSpatialRelIntersects",
+      outFields:
+        "GNIS_NAME_1,GNIS_NAME_2,AREA_HA,WATERBODY_KEY,OBJECTID,FWA_WATERSHED_CODE",
+      returnGeometry: "true",
+      f: "geojson",
+      resultOffset: String(offset),
+      resultRecordCount: String(PAGE_SIZE),
+      outSR: "4326",
+    });
+    const res = await fetch(`${baseUrl}?${params}`);
+    if (!res.ok) throw new Error(`ArcGIS ${res.status} (${options.label})`);
+    const page = (await res.json()) as ArcGISResponse;
+    const pageFeatures = page.features ?? [];
+    for (const f of pageFeatures) {
+      const area = Number(f.properties?.AREA_HA ?? 0);
+      if (area >= options.minAreaHa) features.push(f);
+    }
+    offset += PAGE_SIZE;
+    if (!pageFeatures.length || !page.exceededTransferLimit) break;
+  }
+
+  console.log(`  ${options.label}: ${features.length} features`);
+  return features.slice(0, options.maxFeatures);
 }
 
 function centroid(geometry: GeoJSON.Geometry): [number, number] | null {
@@ -84,32 +179,88 @@ async function main() {
   let riverFeatures: ArcGISResponse["features"] = [];
 
   try {
-    lakeFeatures = await fetchAllFeatures(LAKES_URL);
-    console.log(`Lakes: ${lakeFeatures.length} features`);
+    const lakeMap = new Map<string | number, ArcGISResponse["features"][0]>();
+    console.log("Fetching province-wide lakes (largest first)...");
+    mergeByObjectId(lakeMap, await fetchAllFeatures(LAKES_URL));
+    console.log("Fetching regional lakes (includes urban & smaller waters)...");
+    for (const { label, bbox } of REGIONAL_BBOXES) {
+      try {
+        const regional = await fetchInBbox(LAKES_URL, bbox, {
+          minAreaHa: REGIONAL_MIN_LAKE_HA,
+          maxFeatures: REGIONAL_LAKE_CAP,
+          label: `${label} lakes`,
+        });
+        mergeByObjectId(lakeMap, regional);
+      } catch (err) {
+        console.warn(`  ${label} lakes skipped:`, err);
+      }
+    }
+    lakeFeatures = [...lakeMap.values()];
+    console.log(`Lakes: ${lakeFeatures.length} features (deduped)`);
   } catch (e) {
     console.warn("Lake fetch failed, using sample:", e);
-    lakeFeatures = getSampleLakeFeatures();
+    lakeFeatures = getSampleLakesGeojson().features.map((f, i) => ({
+      properties: {
+        GNIS_NAME_1: f.properties?.name,
+        AREA_HA: f.properties?.areaHa,
+        WATERBODY_KEY: f.properties?.waterbodyKey,
+        OBJECTID: f.properties?.objectId ?? i + 1,
+      },
+      geometry: f.geometry,
+    }));
   }
 
   try {
-    riverFeatures = await fetchAllFeatures(RIVERS_URL);
-    console.log(`Rivers: ${riverFeatures.length} features`);
+    const riverMap = new Map<string | number, ArcGISResponse["features"][0]>();
+    console.log("Fetching regional rivers...");
+    for (const { label, bbox } of REGIONAL_BBOXES) {
+      try {
+        const regional = await fetchInBbox(RIVERS_URL, bbox, {
+          minAreaHa: 0,
+          maxFeatures: REGIONAL_RIVER_CAP,
+          where: "GNIS_NAME_1 IS NOT NULL",
+          label: `${label} rivers`,
+        });
+        mergeByObjectId(riverMap, regional);
+      } catch (err) {
+        console.warn(`  ${label} rivers skipped:`, err);
+      }
+    }
+    riverFeatures = [...riverMap.values()];
+    console.log(`Rivers: ${riverFeatures.length} features (deduped)`);
   } catch (e) {
     console.warn("River fetch failed, using empty:", e);
   }
 
-  const lakes = {
-    type: "FeatureCollection" as const,
-    features: lakeFeatures.map((f) => ({
+  const lakeFeatureList = lakeFeatures
+    .filter((f) => {
+      const name = lakeDisplayName(f.properties ?? {});
+      const c = centroid(f.geometry);
+      if (
+        name.toLowerCase() === "green timber lake" &&
+        c &&
+        c[1] > 50.5
+      ) {
+        return false;
+      }
+      return true;
+    })
+    .map((f) => ({
       type: "Feature" as const,
       properties: {
-        name: f.properties?.GNIS_NAME_1 ?? "Unknown",
+        name: lakeDisplayName(f.properties ?? {}),
         areaHa: f.properties?.AREA_HA,
         waterbodyKey: f.properties?.WATERBODY_KEY,
         objectId: f.properties?.OBJECTID,
       },
       geometry: f.geometry,
-    })),
+    }));
+
+  // Curated urban lakes (e.g. Green Timbers) use point-only entries in the index — no placeholder polygons.
+
+  const lakes = {
+    type: "FeatureCollection" as const,
+    features: lakeFeatureList,
   };
 
   const rivers = {
@@ -138,10 +289,9 @@ async function main() {
     const c = centroid(f.geometry);
     if (!c) continue;
     const name = String(f.properties.name ?? "");
-    if (!name) continue;
     index.push({
       id: `lake-${f.properties.objectId ?? index.length}`,
-      name,
+      name: name && name !== "Lake" ? name : `Lake ${index.length + 1}`,
       lat: c[1],
       lng: c[0],
       areaHa: Number(f.properties.areaHa) || undefined,
@@ -149,108 +299,45 @@ async function main() {
     });
   }
 
+  for (const sample of getSampleWatersIndex()) {
+    if (!index.some((i) => i.name === sample.name)) {
+      index.push(sample);
+    }
+  }
+  const finalIndex = applyCuratedLakeCorrections(index);
+
   await writeFile(path.join(OUT, "waters", "lakes.geojson"), JSON.stringify(lakes));
   await writeFile(path.join(OUT, "waters", "rivers.geojson"), JSON.stringify(rivers));
-  await writeFile(path.join(OUT, "waters", "waters-index.json"), JSON.stringify(index));
+  await writeFile(
+    path.join(OUT, "waters", "waters-index.json"),
+    JSON.stringify(finalIndex),
+  );
 
-  const zones = getSampleRegulationZones();
+  const zones = { type: "FeatureCollection" as const, features: [] };
   await writeFile(path.join(OUT, "regulations", "zones.geojson"), JSON.stringify(zones));
 
   const stations = await fetchTideStations();
   await writeFile(path.join(OUT, "tides", "stations.json"), JSON.stringify(stations));
 
+  let stockingEvents = getSampleStockingEvents();
+  try {
+    const { fetchStockingEvents } = await import("../src/lib/scrapers/gofishbc");
+    const { events } = await fetchStockingEvents();
+    if (events.length > 0) stockingEvents = events;
+    console.log(`Stocking: ${stockingEvents.length} events`);
+  } catch (e) {
+    console.warn("Stocking fetch failed, using sample:", e);
+  }
   await writeFile(
     path.join(OUT, "stocking.json"),
-    JSON.stringify(getSampleStockingEvents()),
+    JSON.stringify(stockingEvents),
   );
 
   console.log("Data build complete:", {
     lakes: lakes.features.length,
     rivers: rivers.features.length,
-    index: index.length,
+    index: finalIndex.length,
   });
-}
-
-function getSampleLakeFeatures(): ArcGISResponse["features"] {
-  const lakes = [
-    { name: "Wood Lake", lng: -119.35, lat: 50.05 },
-    { name: "Okanagan Lake", lng: -119.5, lat: 49.78 },
-    { name: "Shuswap Lake", lng: -119.3, lat: 50.85 },
-    { name: "Paul Lake", lng: -120.12, lat: 50.72 },
-    { name: "Rolley Lake", lng: -122.35, lat: 49.22 },
-    { name: "Langford Lake", lng: -123.52, lat: 48.45 },
-    { name: "Williston Lake", lng: -123.5, lat: 55.8 },
-    { name: "Kootenay Lake", lng: -117.0, lat: 49.5 },
-  ];
-  return lakes.map((l, i) => ({
-    properties: { GNIS_NAME_1: l.name, AREA_HA: 500, OBJECTID: i + 1 },
-    geometry: {
-      type: "Polygon",
-      coordinates: [
-        [
-          [l.lng - 0.05, l.lat - 0.03],
-          [l.lng + 0.05, l.lat - 0.03],
-          [l.lng + 0.05, l.lat + 0.03],
-          [l.lng - 0.05, l.lat + 0.03],
-          [l.lng - 0.05, l.lat - 0.03],
-        ],
-      ],
-    } as GeoJSON.Polygon,
-  }));
-}
-
-function getSampleRegulationZones() {
-  return {
-    type: "FeatureCollection",
-    features: [
-      {
-        type: "Feature",
-        properties: {
-          zoneType: "general",
-          region: "Okanagan",
-          summary: "General regulations apply",
-          season: "Open year-round",
-          limit: "5 trout/day",
-          gear: "Single barbless hook",
-        },
-        geometry: {
-          type: "Polygon",
-          coordinates: [
-            [
-              [-119.8, 49.5],
-              [-118.8, 49.5],
-              [-118.8, 50.2],
-              [-119.8, 50.2],
-              [-119.8, 49.5],
-            ],
-          ],
-        },
-      },
-      {
-        type: "Feature",
-        properties: {
-          zoneType: "special",
-          region: "Lower Mainland",
-          summary: "Special size limits",
-          season: "Apr 1 - Oct 31",
-          limit: "2 trout/day",
-          gear: "Artificial fly only",
-        },
-        geometry: {
-          type: "Polygon",
-          coordinates: [
-            [
-              [-123.2, 49.0],
-              [-122.0, 49.0],
-              [-122.0, 49.5],
-              [-123.2, 49.5],
-              [-123.2, 49.0],
-            ],
-          ],
-        },
-      },
-    ],
-  };
 }
 
 async function fetchTideStations() {

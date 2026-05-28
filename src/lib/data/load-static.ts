@@ -1,7 +1,14 @@
 import { readFile } from "fs/promises";
 import path from "path";
 import type { FeatureCollection } from "geojson";
+import { cachedLoad } from "@/lib/data/file-cache";
 import type { StockingEvent, TideStation, WaterIndexEntry } from "@/lib/types";
+import {
+  applyCuratedLakeCorrections,
+  getSampleLakesGeojson,
+  getSampleWatersIndex,
+} from "@/lib/data/sample-waters";
+import { stripPlaceholderLakePolygons } from "@/lib/data/waters-geo";
 import { getSampleStockingEvents } from "@/lib/scrapers/gofishbc";
 
 const PUBLIC = path.join(process.cwd(), "public", "data");
@@ -16,44 +23,62 @@ async function readJson<T>(filePath: string, fallback: T): Promise<T> {
 }
 
 export async function loadLakesGeojson(): Promise<FeatureCollection> {
-  return readJson<FeatureCollection>(
-    path.join(PUBLIC, "waters", "lakes.geojson"),
-    { type: "FeatureCollection", features: [] },
-  );
+  return cachedLoad("lakes.geojson", async () => {
+    const fc = await readJson<FeatureCollection>(
+      path.join(PUBLIC, "waters", "lakes.geojson"),
+      { type: "FeatureCollection", features: [] },
+    );
+    if (fc.features.length > 0) {
+      return stripPlaceholderLakePolygons(fc);
+    }
+    return stripPlaceholderLakePolygons(getSampleLakesGeojson());
+  });
 }
 
 export async function loadRiversGeojson(): Promise<FeatureCollection> {
-  return readJson<FeatureCollection>(
-    path.join(PUBLIC, "waters", "rivers.geojson"),
-    { type: "FeatureCollection", features: [] },
+  return cachedLoad("rivers.geojson", () =>
+    readJson<FeatureCollection>(
+      path.join(PUBLIC, "waters", "rivers.geojson"),
+      { type: "FeatureCollection", features: [] },
+    ),
   );
 }
 
 export async function loadRegulationZones(): Promise<FeatureCollection> {
-  return readJson<FeatureCollection>(
-    path.join(PUBLIC, "regulations", "zones.geojson"),
-    { type: "FeatureCollection", features: [] },
+  return cachedLoad("zones.geojson", () =>
+    readJson<FeatureCollection>(
+      path.join(PUBLIC, "regulations", "zones.geojson"),
+      { type: "FeatureCollection", features: [] },
+    ),
   );
 }
 
 export async function loadWatersIndex(): Promise<WaterIndexEntry[]> {
-  return readJson<WaterIndexEntry[]>(
-    path.join(PUBLIC, "waters", "waters-index.json"),
-    [],
-  );
+  return cachedLoad("waters-index.json", async () => {
+    const index = await readJson<WaterIndexEntry[]>(
+      path.join(PUBLIC, "waters", "waters-index.json"),
+      [],
+    );
+    if (index.length > 0) return applyCuratedLakeCorrections(index);
+    return getSampleWatersIndex();
+  });
 }
 
 export async function loadTideStations(): Promise<TideStation[]> {
-  return readJson<TideStation[]>(
-    path.join(PUBLIC, "tides", "stations.json"),
-    getDefaultTideStations(),
+  return cachedLoad("tide-stations.json", () =>
+    readJson<TideStation[]>(
+      path.join(PUBLIC, "tides", "stations.json"),
+      getDefaultTideStations(),
+    ),
   );
 }
 
 export async function loadStockingFallback(): Promise<StockingEvent[]> {
-  return readJson<StockingEvent[]>(
-    path.join(PUBLIC, "stocking.json"),
-    getSampleStockingEvents(),
+  return cachedLoad("stocking.json", () =>
+    readJson<StockingEvent[]>(
+      path.join(PUBLIC, "stocking.json"),
+      getSampleStockingEvents(),
+    ),
   );
 }
 

@@ -24,9 +24,21 @@ export function WaterBodySheet({
   const areaHa = properties?.areaHa ?? properties?.AREA_HA;
   const region = String(properties?.region ?? "");
 
-  const lastStocking = stocking.find((s) =>
-    s.lake.toLowerCase().includes(name.toLowerCase().slice(0, 6)),
-  );
+  const lastStockingFromMap = properties?.lastStockedDate
+    ? {
+        lake: name,
+        date: String(properties.lastStockedDate),
+        species: String(properties.lastStockedSpecies ?? "Trout"),
+        count: Number(properties.lastStockedCount ?? 0),
+        region: String(properties.region ?? ""),
+      }
+    : null;
+
+  const lastStocking =
+    lastStockingFromMap ??
+    stocking.find((s) =>
+      s.lake.toLowerCase().includes(name.toLowerCase().slice(0, 6)),
+    );
 
   const regulation = properties?.summary
     ? String(properties.summary)

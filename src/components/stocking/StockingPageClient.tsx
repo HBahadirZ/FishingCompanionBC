@@ -1,26 +1,29 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import useSWR from "swr";
 import { motion, AnimatePresence } from "framer-motion";
 import { PageTransition } from "@/components/navigation/PageTransition";
-import { BC_REGIONS } from "@/lib/constants/regions";
-import { staggerContainer, staggerItem } from "@/lib/motion";
+import { useUserPreferences } from "@/lib/context/UserPreferencesContext";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { cn } from "@/lib/utils";
 import type { StockingResponse } from "@/lib/types";
 import { formatDateTime } from "@/lib/utils";
 
 const fetcher = (url: string) => fetch(url).then((r) => r.json());
 
 export function StockingPageClient() {
-  const [region, setRegion] = useState<string>("All");
+  const { stockingRegion } = useUserPreferences();
   const [expanded, setExpanded] = useState<string | null>(null);
 
-  const url =
-    region === "All" ? "/api/stocking" : `/api/stocking?region=${encodeURIComponent(region)}`;
-  const { data, isLoading } = useSWR<StockingResponse>(url, fetcher);
+  const params = new URLSearchParams({ limit: "400", days: "120" });
+  if (stockingRegion !== "All") params.set("region", stockingRegion);
+  const url = `/api/stocking?${params}`;
+  const { data, isLoading } = useSWR<StockingResponse>(url, fetcher, {
+    revalidateOnFocus: false,
+    dedupingInterval: 60_000,
+  });
 
   const stale =
     data?.lastUpdated &&
@@ -36,26 +39,18 @@ export function StockingPageClient() {
         {data?.lastUpdated && (
           <p className="text-xs text-muted-foreground">
             Last updated {formatDateTime(data.lastUpdated)}
+            {data.total != null && data.events.length < data.total
+              ? ` · showing ${data.events.length.toLocaleString()} recent of ${data.total.toLocaleString()}`
+              : null}
           </p>
         )}
 
-        <div className="flex gap-2 overflow-x-auto pb-1">
-          {["All", ...BC_REGIONS].map((r) => (
-            <button
-              key={r}
-              type="button"
-              onClick={() => setRegion(r)}
-              className={cn(
-                "shrink-0 rounded-full border px-3 py-1 text-xs font-medium",
-                region === r
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-border bg-card",
-              )}
-            >
-              {r}
-            </button>
-          ))}
-        </div>
+        <p className="text-xs text-muted-foreground">
+          Showing: {stockingRegion}.{" "}
+          <Link href="/settings" className="text-primary underline">
+            Change in Settings
+          </Link>
+        </p>
 
         {isLoading ? (
           <div className="space-y-3">
@@ -64,14 +59,9 @@ export function StockingPageClient() {
             ))}
           </div>
         ) : (
-          <motion.div
-            className="space-y-3"
-            variants={staggerContainer}
-            initial="initial"
-            animate="animate"
-          >
+          <div className="space-y-3">
             {(data?.events ?? []).map((event) => (
-              <motion.div key={event.id} variants={staggerItem}>
+              <div key={event.id}>
                 <Card
                   className="cursor-pointer"
                   onClick={() =>
@@ -116,9 +106,9 @@ export function StockingPageClient() {
                     </AnimatePresence>
                   </CardContent>
                 </Card>
-              </motion.div>
+              </div>
             ))}
-          </motion.div>
+          </div>
         )}
       </div>
     </PageTransition>

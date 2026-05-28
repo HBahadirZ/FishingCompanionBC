@@ -13,9 +13,15 @@ import { Locate } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useMapRegion } from "@/lib/context/MapRegionContext";
-import { BC_CENTER, BC_DEFAULT_ZOOM } from "@/lib/constants/regions";
+import { useUserPreferences } from "@/lib/context/UserPreferencesContext";
+import { BC_DEFAULT_ZOOM } from "@/lib/constants/regions";
 import { WaterBodySheet } from "@/components/map/WaterBodySheet";
-import { getDb } from "@/lib/db/logbook";
+import {
+  enrichFromPointIndex,
+  findWaterAtPoint,
+  normalizePolygonCollection,
+  normalizeWaterProperties,
+} from "@/lib/map/water-pick";
 import type { StockingEvent } from "@/lib/types";
 import type { FeatureCollection } from "geojson";
 import "mapbox-gl/dist/mapbox-gl.css";
@@ -27,52 +33,93 @@ const ZONE_COLORS: Record<string, string> = {
   closed: "#ef4444",
 };
 
+const EMPTY_FC: FeatureCollection = { type: "FeatureCollection", features: [] };
+
 interface FishingMapProps {
   stocking: StockingEvent[];
+}
+
+function bboxFromMap(map: {
+  getBounds: () => {
+    getWest: () => number;
+    getSouth: () => number;
+    getEast: () => number;
+    getNorth: () => number;
+  } | null;
+}): string | null {
+  const b = map.getBounds();
+  if (!b) return null;
+  return [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()].join(",");
 }
 
 export function FishingMap({ stocking }: FishingMapProps) {
   const mapRef = useRef<MapRef>(null);
   const { center, zoom, setRegion } = useMapRegion();
-  const [layers, setLayers] = useState({
-    waters: true,
-    stocking: true,
-    regulations: true,
-  });
-  const [lakes, setLakes] = useState<FeatureCollection | null>(null);
+  const { showLastStockedOnMap, waterDisplayMode } = useUserPreferences();
+  const [showRegulations, setShowRegulations] = useState(false);
+  const [waterPoints, setWaterPoints] = useState<FeatureCollection | null>(null);
+  const [waterPolygons, setWaterPolygons] = useState<FeatureCollection>(EMPTY_FC);
   const [zones, setZones] = useState<FeatureCollection | null>(null);
   const [selected, setSelected] = useState<Record<string, unknown> | null>(null);
-  const longPressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const polygonFetchRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
 
   useEffect(() => {
-    fetch("/data/waters/lakes.geojson")
-      .then((r) => r.json())
-      .then(setLakes)
-      .catch(() => setLakes({ type: "FeatureCollection", features: [] }));
+    fetch("/api/waters?type=points")
+      .then((r) => {
+        if (!r.ok) throw new Error(`waters ${r.status}`);
+        return r.json();
+      })
+      .then(setWaterPoints)
+      .catch(() => setWaterPoints(EMPTY_FC));
     fetch("/api/regulations")
       .then((r) => r.json())
-      .then(setZones)
-      .catch(() => setZones({ type: "FeatureCollection", features: [] }));
+      .then((fc: FeatureCollection) =>
+        setZones(fc.features?.length ? fc : EMPTY_FC),
+      )
+      .catch(() => setZones(EMPTY_FC));
   }, []);
 
-  const stockingGeo = useMemo<FeatureCollection>(
-    () => ({
-      type: "FeatureCollection",
-      features: stocking
-        .filter((s) => s.lat != null && s.lng != null)
-        .map((s) => ({
-          type: "Feature" as const,
-          properties: s,
-          geometry: {
-            type: "Point" as const,
-            coordinates: [s.lng!, s.lat!],
-          },
-        })),
-    }),
-    [stocking],
-  );
+  const displayPoints = useMemo(() => {
+    if (!waterPoints) return null;
+    if (!showLastStockedOnMap) return waterPoints;
+    return {
+      ...waterPoints,
+      features: waterPoints.features.map((f) => ({
+        ...f,
+        properties: { ...f.properties, stockingLayerOn: true },
+      })),
+    };
+  }, [waterPoints, showLastStockedOnMap]);
+
+  const loadPolygonsForView = useCallback(() => {
+    if (waterDisplayMode !== "highlight") {
+      setWaterPolygons(EMPTY_FC);
+      return;
+    }
+    const map = mapRef.current?.getMap();
+    if (!map || map.getZoom() < 9) {
+      setWaterPolygons(EMPTY_FC);
+      return;
+    }
+    const bbox = bboxFromMap(map);
+    if (!bbox) return;
+    fetch(`/api/waters?type=polygons&bbox=${bbox}&minArea=3`)
+      .then((r) => (r.ok ? r.json() : EMPTY_FC))
+      .then((fc: FeatureCollection) =>
+        setWaterPolygons(normalizePolygonCollection(fc)),
+      )
+      .catch(() => setWaterPolygons(EMPTY_FC));
+  }, [waterDisplayMode]);
+
+  useEffect(() => {
+    if (waterDisplayMode === "highlight") {
+      loadPolygonsForView();
+    } else {
+      setWaterPolygons(EMPTY_FC);
+    }
+  }, [waterDisplayMode, loadPolygonsForView]);
 
   const onMoveEnd = useCallback(() => {
     const map = mapRef.current?.getMap();
@@ -82,20 +129,66 @@ export function FishingMap({ stocking }: FishingMapProps) {
       center: [c.lng, c.lat],
       zoom: map.getZoom(),
     });
-  }, [setRegion]);
+    if (polygonFetchRef.current) clearTimeout(polygonFetchRef.current);
+    polygonFetchRef.current = setTimeout(loadPolygonsForView, 300);
+  }, [setRegion, loadPolygonsForView]);
 
-  const onClick = useCallback((e: MapMouseEvent) => {
-    const features = e.features;
-    if (!features?.length) {
-      setSelected(null);
-      return;
-    }
-    const f = features[0];
-    setSelected({
-      ...(f.properties ?? {}),
-      layer: f.layer?.id,
-    });
-  }, []);
+  const onClick = useCallback(
+    (e: MapMouseEvent) => {
+      const map = mapRef.current?.getMap();
+      let props: Record<string, unknown> | null = null;
+      let layer: string | undefined;
+
+      if (waterDisplayMode === "highlight" && map) {
+        const bbox: [[number, number], [number, number]] = [
+          [e.point.x - 10, e.point.y - 10],
+          [e.point.x + 10, e.point.y + 10],
+        ];
+        const rendered = map.queryRenderedFeatures(bbox, {
+          layers: ["waters-fill", "waters-line", "waters-line-hit"],
+        });
+
+        if (rendered.length) {
+          const feature = rendered[0];
+          props = normalizeWaterProperties(
+            (feature.properties ?? {}) as Record<string, unknown>,
+          );
+          layer = feature.layer?.id;
+        } else {
+          const feature = findWaterAtPoint(
+            e.lngLat.lng,
+            e.lngLat.lat,
+            waterPolygons,
+          );
+          if (feature) {
+            props = (feature.properties ?? {}) as Record<string, unknown>;
+            layer =
+              feature.properties?.waterType === "river"
+                ? "waters-line"
+                : "waters-fill";
+          }
+        }
+      } else {
+        const features = e.features;
+        if (features?.length) {
+          const feature = features[0];
+          props = (feature.properties ?? {}) as Record<string, unknown>;
+          layer = feature.layer?.id;
+        }
+      }
+
+      if (!props) {
+        setSelected(null);
+        return;
+      }
+
+      setSelected({
+        ...enrichFromPointIndex(props, waterPoints),
+        layer,
+      });
+    },
+    [waterDisplayMode, waterPolygons, waterPoints],
+  );
 
   const handleLocate = () => {
     navigator.geolocation?.getCurrentPosition((pos) => {
@@ -110,17 +203,6 @@ export function FishingMap({ stocking }: FishingMapProps) {
     });
   };
 
-  const handleLongPressEnd = async (lng: number, lat: number) => {
-    const label = prompt("Pin label:");
-    if (!label) return;
-    try {
-      const db = getDb();
-      await db.pins.add({ label, lat, lng });
-    } catch {
-      /* dexie unavailable */
-    }
-  };
-
   if (!token) {
     return (
       <div className="flex flex-1 items-center justify-center p-6 text-center text-muted-foreground">
@@ -132,32 +214,34 @@ export function FishingMap({ stocking }: FishingMapProps) {
     );
   }
 
+  const hasRegulationZones = (zones?.features.length ?? 0) > 0;
+  const showCircles = waterDisplayMode === "circle";
+  const showHighlight = waterDisplayMode === "highlight";
+
   return (
     <div className="relative flex flex-1 flex-col">
-      <div className="absolute left-0 right-0 top-0 z-10 flex gap-2 overflow-x-auto p-3">
-        {(
-          [
-            ["waters", "Fishable Waters"],
-            ["stocking", "Stocking"],
-            ["regulations", "Regulations"],
-          ] as const
-        ).map(([key, label]) => (
+      <div className="pointer-events-none absolute left-0 right-0 top-0 z-10 flex flex-col gap-2 p-3">
+        <div className="pointer-events-auto flex gap-2 overflow-x-auto pr-14">
           <button
-            key={key}
             type="button"
-            onClick={() =>
-              setLayers((l) => ({ ...l, [key]: !l[key] }))
-            }
+            disabled={!hasRegulationZones}
+            onClick={() => setShowRegulations((on) => !on)}
             className={cn(
-              "shrink-0 rounded-full border px-3 py-1 text-xs font-medium",
-              layers[key]
+              "shrink-0 rounded-full border px-3 py-1 text-xs font-medium disabled:opacity-40",
+              showRegulations
                 ? "border-primary bg-primary text-primary-foreground"
                 : "border-border bg-card/90 text-foreground backdrop-blur",
             )}
           >
-            {label}
+            Regulations
           </button>
-        ))}
+        </div>
+        {showRegulations && !hasRegulationZones && (
+          <p className="pointer-events-auto rounded-lg bg-card/90 px-3 py-1.5 text-xs text-muted-foreground backdrop-blur">
+            Regulation zone maps are not available yet — check the BC Freshwater
+            Fishing Synopsis for rules in your area.
+          </p>
+        )}
       </div>
 
       <Map
@@ -170,48 +254,128 @@ export function FishingMap({ stocking }: FishingMapProps) {
         }}
         style={{ width: "100%", height: "100%", minHeight: "calc(100dvh - 4rem)" }}
         mapStyle="mapbox://styles/mapbox/outdoors-v12"
-        interactiveLayerIds={["lakes-fill", "zones-fill"]}
+        interactiveLayerIds={[
+          ...(showCircles ? (["waters-points"] as const) : []),
+          ...(showHighlight
+            ? (["waters-fill", "waters-line", "waters-line-hit"] as const)
+            : []),
+          ...(showRegulations && hasRegulationZones
+            ? (["zones-fill"] as const)
+            : []),
+        ]}
         onClick={onClick}
         onMoveEnd={onMoveEnd}
-        onMouseDown={(e) => {
-          longPressTimer.current = setTimeout(() => {
-            handleLongPressEnd(e.lngLat.lng, e.lngLat.lat);
-          }, 600);
-        }}
-        onMouseUp={() => {
-          if (longPressTimer.current) clearTimeout(longPressTimer.current);
-        }}
-        onTouchStart={(e) => {
-          const { lng, lat } = e.lngLat;
-          longPressTimer.current = setTimeout(() => {
-            handleLongPressEnd(lng, lat);
-          }, 600);
-        }}
-        onTouchEnd={() => {
-          if (longPressTimer.current) clearTimeout(longPressTimer.current);
-        }}
+        onLoad={loadPolygonsForView}
       >
         <NavigationControl position="top-right" showCompass={false} />
 
-        {layers.waters && lakes && (
-          <Source id="lakes" type="geojson" data={lakes}>
+        {showCircles && displayPoints && displayPoints.features.length > 0 && (
+          <Source id="waters-points" type="geojson" data={displayPoints} generateId>
             <Layer
-              id="lakes-fill"
+              id="waters-points"
+              type="circle"
+              minzoom={4}
+              paint={{
+                "circle-color": [
+                  "case",
+                  [
+                    "all",
+                    ["boolean", ["get", "stockingLayerOn"], false],
+                    ["has", "lastStockedDate"],
+                  ],
+                  [
+                    "interpolate",
+                    ["linear"],
+                    ["get", "stockedDaysAgo"],
+                    0,
+                    "#f59e0b",
+                    21,
+                    "#fbbf24",
+                    90,
+                    "#94a3b8",
+                  ],
+                  "#0ea5e9",
+                ],
+                "circle-stroke-color": "#ffffff",
+                "circle-stroke-width": [
+                  "case",
+                  ["has", "lastStockedDate"],
+                  2,
+                  1,
+                ],
+                "circle-radius": [
+                  "interpolate",
+                  ["linear"],
+                  ["zoom"],
+                  5,
+                  ["max", 3, ["sqrt", ["coalesce", ["get", "areaHa"], 25]]],
+                  10,
+                  ["max", 6, ["sqrt", ["coalesce", ["get", "areaHa"], 25]]],
+                  14,
+                  ["max", 12, ["sqrt", ["coalesce", ["get", "areaHa"], 25]]],
+                ],
+                "circle-opacity": 0.9,
+              }}
+            />
+            {showLastStockedOnMap && (
+              <Layer
+                id="waters-stocking-labels"
+                type="symbol"
+                minzoom={9}
+                filter={["has", "lastStockedDate"]}
+                layout={{
+                  "text-field": [
+                    "concat",
+                    "Stocked ",
+                    ["get", "lastStockedLabel"],
+                  ],
+                  "text-size": 10,
+                  "text-anchor": "top",
+                  "text-offset": [0, 0.9],
+                  "text-max-width": 12,
+                }}
+                paint={{
+                  "text-color": "#fef3c7",
+                  "text-halo-color": "#0a1628",
+                  "text-halo-width": 1.2,
+                }}
+              />
+            )}
+          </Source>
+        )}
+
+        {showHighlight && waterPolygons.features.length > 0 && (
+          <Source id="waters-polygons" type="geojson" data={waterPolygons} generateId>
+            <Layer
+              id="waters-fill"
               type="fill"
+              filter={["!=", ["get", "waterType"], "river"]}
               paint={{
                 "fill-color": "#0f4c81",
-                "fill-opacity": 0.35,
+                "fill-opacity": 0.4,
               }}
             />
             <Layer
-              id="lakes-line"
+              id="waters-line"
               type="line"
-              paint={{ "line-color": "#3b82f6", "line-width": 1 }}
+              paint={{
+                "line-color": "#3b82f6",
+                "line-width": 1.5,
+              }}
+            />
+            <Layer
+              id="waters-line-hit"
+              type="line"
+              paint={{
+                "line-color": "#000000",
+                "line-width": 18,
+                "line-opacity": 0,
+              }}
             />
           </Source>
         )}
 
-        {layers.regulations && zones && (
+        {showRegulations && hasRegulationZones && zones && (
           <Source id="zones" type="geojson" data={zones}>
             <Layer
               id="zones-fill"
@@ -231,21 +395,6 @@ export function FishingMap({ stocking }: FishingMapProps) {
                   "#64748b",
                 ],
                 "fill-opacity": 0.25,
-              }}
-            />
-          </Source>
-        )}
-
-        {layers.stocking && stockingGeo.features.length > 0 && (
-          <Source id="stocking" type="geojson" data={stockingGeo}>
-            <Layer
-              id="stocking-circles"
-              type="circle"
-              paint={{
-                "circle-radius": 8,
-                "circle-color": "#f59e0b",
-                "circle-stroke-width": 2,
-                "circle-stroke-color": "#fff",
               }}
             />
           </Source>

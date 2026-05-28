@@ -50,6 +50,12 @@ body {
   100% { background-position: 200% 0; }
 }
 
+/* Mapbox zoom (+/−) sits under app overlays; keep controls clickable */
+.mapboxgl-ctrl-top-right {
+  z-index: 2;
+  pointer-events: auto;
+}
+
 .skeleton-shimmer {
   background: linear-gradient(
     90deg,

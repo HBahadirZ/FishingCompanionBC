@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { eventMatchesBcRegion } from "@/lib/constants/region-aliases";
+import { invalidateStockingCache } from "@/lib/data/load-stocking";
 import {
   diffStocking,
   fetchStockingEvents,
@@ -25,6 +27,7 @@ export async function GET(req: NextRequest) {
   await kvSet("stocking:previous", events);
   await kvSet("stocking:lastUpdated", new Date().toISOString());
   await kvSet("stocking:htmlHash", htmlHash);
+  invalidateStockingCache();
 
   if (newEvents.length > 0) {
     await sendAlertsForNewEvents(newEvents);
@@ -47,8 +50,8 @@ async function sendAlertsForNewEvents(newEvents: StockingEvent[]) {
     if (!sub) continue;
 
     const matched = newEvents.filter((e) => {
-      const regionMatch = sub.regions.some(
-        (r) => r.toLowerCase() === e.region.toLowerCase(),
+      const regionMatch = sub.regions.some((r) =>
+        eventMatchesBcRegion(e.region, r),
       );
       if (!regionMatch) return false;
       if (!sub.species.length) return true;

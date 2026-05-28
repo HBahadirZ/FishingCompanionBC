@@ -31,7 +31,7 @@ const serwist = new Serwist({
       }),
     },
     {
-      matcher: /\/api\/(stocking|regulations|tides)/,
+      matcher: /\/api\/(stocking|regulations|tides|waters)/,
       handler: new NetworkFirst({
         cacheName: "fishbc-api",
         networkTimeoutSeconds: 10,
