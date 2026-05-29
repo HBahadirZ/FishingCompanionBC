@@ -39,6 +39,26 @@ export function getTidePhaseAtTime(events: TideEvent[], at: Date): TidePhase {
   return "slack_low";
 }
 
+export function getTideHeightAtTime(events: TideEvent[], at: Date): number | null {
+  if (events.length < 2) return null;
+
+  const sorted = [...events].sort(
+    (a, b) => new Date(a.time).getTime() - new Date(b.time).getTime(),
+  );
+  const t = at.getTime();
+
+  for (let i = 0; i < sorted.length - 1; i++) {
+    const start = new Date(sorted[i].time).getTime();
+    const end = new Date(sorted[i + 1].time).getTime();
+    if (t < start || t > end) continue;
+
+    const progress = (t - start) / (end - start);
+    return sorted[i].height + progress * (sorted[i + 1].height - sorted[i].height);
+  }
+
+  return null;
+}
+
 export function scoreTidePhase(phase: TidePhase): number {
   const scores: Record<TidePhase, number> = {
     middle_incoming: 100,

@@ -4,7 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "next dev --webpack",
-    "build": "npm run build:data && next build",
+    "copy:mapbox-worker": "node scripts/copy-mapbox-worker.mjs",
+    "postinstall": "node scripts/copy-mapbox-worker.mjs",
+    "build": "npm run build:data && npm run copy:mapbox-worker && next build",
     "build:data": "tsx scripts/build-data.ts",
     "import:fish-guide": "tsx scripts/import-fish-guide.ts",
     "fetch:species-images": "tsx scripts/fetch-species-images.ts",

@@ -1,5 +1,6 @@
 "use client";
 
+import "@/lib/mapbox-client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Map, {
   Layer,
@@ -35,6 +36,18 @@ const ZONE_COLORS: Record<string, string> = {
 
 const EMPTY_FC: FeatureCollection = { type: "FeatureCollection", features: [] };
 
+const WATERS_POLYGON_LAYERS = [
+  "waters-fill",
+  "waters-line",
+  "waters-line-hit",
+] as const;
+
+function existingPolygonLayers(map: {
+  getLayer: (id: string) => unknown;
+}): string[] {
+  return WATERS_POLYGON_LAYERS.filter((id) => map.getLayer(id));
+}
+
 export interface MapFocus {
   lat: number;
   lng: number;
@@ -68,6 +81,7 @@ export function FishingMap({ stocking, mapFocus }: FishingMapProps) {
   const [waterPolygons, setWaterPolygons] = useState<FeatureCollection>(EMPTY_FC);
   const [zones, setZones] = useState<FeatureCollection | null>(null);
   const [selected, setSelected] = useState<Record<string, unknown> | null>(null);
+  const [mapLoadError, setMapLoadError] = useState<string | null>(null);
   const polygonFetchRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
@@ -209,9 +223,11 @@ export function FishingMap({ stocking, mapFocus }: FishingMapProps) {
           [e.point.x - 10, e.point.y - 10],
           [e.point.x + 10, e.point.y + 10],
         ];
-        const rendered = map.queryRenderedFeatures(bbox, {
-          layers: ["waters-fill", "waters-line", "waters-line-hit"],
-        });
+        const polygonLayers = existingPolygonLayers(map);
+        const rendered =
+          polygonLayers.length > 0
+            ? map.queryRenderedFeatures(bbox, { layers: polygonLayers })
+            : [];
 
         if (rendered.length) {
           const feature = rendered[0];
@@ -282,6 +298,8 @@ export function FishingMap({ stocking, mapFocus }: FishingMapProps) {
   const hasRegulationZones = (zones?.features.length ?? 0) > 0;
   const showCircles = waterDisplayMode === "circle";
   const showHighlight = waterDisplayMode === "highlight";
+  const hasPolygonLayers =
+    showHighlight && waterPolygons.features.length > 0;
 
   const initialViewState = mapFocus
     ? {
@@ -296,6 +314,22 @@ export function FishingMap({ stocking, mapFocus }: FishingMapProps) {
       };
 
   const handleMapLoad = useCallback(() => {
+    const map = mapRef.current?.getMap();
+    if (map) {
+      map.on("error", (event) => {
+        const message =
+          event.error instanceof Error
+            ? event.error.message
+            : String(event.error ?? "Map failed to load");
+        if (/401|403|unauthorized|token/i.test(message)) {
+          setMapLoadError(
+            "Mapbox rejected this site. In your Mapbox account, add this deployment URL to your token's allowed URLs, then redeploy.",
+          );
+        } else {
+          setMapLoadError(message);
+        }
+      });
+    }
     loadPolygonsForView();
     applyMapFocus();
     selectWaterFromFocus();
@@ -325,6 +359,11 @@ export function FishingMap({ stocking, mapFocus }: FishingMapProps) {
             Fishing Synopsis for rules in your area.
           </p>
         )}
+        {mapLoadError && (
+          <p className="pointer-events-auto rounded-lg border border-destructive/50 bg-destructive/10 px-3 py-2 text-xs text-foreground backdrop-blur">
+            {mapLoadError}
+          </p>
+        )}
       </div>
 
       <Map
@@ -335,9 +374,7 @@ export function FishingMap({ stocking, mapFocus }: FishingMapProps) {
         mapStyle="mapbox://styles/mapbox/outdoors-v12"
         interactiveLayerIds={[
           ...(showCircles ? (["waters-points"] as const) : []),
-          ...(showHighlight
-            ? (["waters-fill", "waters-line", "waters-line-hit"] as const)
-            : []),
+          ...(hasPolygonLayers ? WATERS_POLYGON_LAYERS : []),
           ...(showRegulations && hasRegulationZones
             ? (["zones-fill"] as const)
             : []),
@@ -423,7 +460,7 @@ export function FishingMap({ stocking, mapFocus }: FishingMapProps) {
           </Source>
         )}
 
-        {showHighlight && waterPolygons.features.length > 0 && (
+        {hasPolygonLayers && (
           <Source id="waters-polygons" type="geojson" data={waterPolygons} generateId>
             <Layer
               id="waters-fill"

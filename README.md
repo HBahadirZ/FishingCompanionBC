@@ -58,6 +58,21 @@ curl -H "Authorization: Bearer YOUR_CRON_SECRET" https://your-app.vercel.app/api
 
 Vercel runs this daily at 14:00 UTC via `vercel.json`.
 
+## Deploying to Vercel
+
+1. In the Vercel project **Settings → Environment Variables**, add the same keys as `.env.example` (especially `NEXT_PUBLIC_MAPBOX_TOKEN` for Production).
+
+2. **Redeploy after adding env vars** — `NEXT_PUBLIC_*` values are baked in at build time.
+
+3. In [Mapbox → Access tokens](https://account.mapbox.com/access-tokens/), open your public token and under **URL restrictions** allow your production origin(s), for example:
+   - `https://your-app.vercel.app`
+   - `https://your-custom-domain.com`  
+   If the token is restricted to `http://localhost:*` only, the map tiles will not load on Vercel (you may still see lake circles on a blank map).
+
+4. Set `NEXT_PUBLIC_APP_URL` to your production URL.
+
+The build copies `mapbox-gl-csp-worker.js` into `public/` so Mapbox’s Web Worker loads correctly in production.
+
 ## PWA
 
 Production builds register a Serwist service worker (`public/sw.js`). The app is installable via “Add to Home Screen”. Logbook works fully offline after first load.

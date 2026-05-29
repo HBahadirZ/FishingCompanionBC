@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { PageTransition } from "@/components/navigation/PageTransition";
 import { ScoreGauge } from "@/components/conditions/ScoreGauge";
+import { TideChart } from "@/components/conditions/TideChart";
 import { useMapRegion } from "@/lib/context/MapRegionContext";
 import { fetchWeather } from "@/lib/weather/open-meteo";
 import { loadTideStations, findNearestStation, fetchTides } from "@/lib/tides/client";
@@ -14,14 +15,34 @@ import {
   findBestWindow,
   classifyPressureTrend,
   getTidePhaseAtTime,
+  getTideHeightAtTime,
   getSolunarPeriod,
   scoreLabel,
+  type SolunarPeriod,
 } from "@/lib/scoring";
 import { staggerContainer, staggerItem } from "@/lib/motion";
-import { formatDate } from "@/lib/utils";
+import { cn, formatDate } from "@/lib/utils";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { TideEvent } from "@/lib/types";
+
+interface CurrentConditions {
+  pressureMsl: number;
+  cloudCover: number;
+  windSpeedKmh: number;
+  temperatureC: number;
+  solunar: SolunarPeriod;
+}
+
+function formatSolunar(period: SolunarPeriod): string {
+  const labels: Record<SolunarPeriod, string> = {
+    major_active: "Major active",
+    near_major: "Near major",
+    minor_active: "Minor active",
+    none: "No period",
+  };
+  return labels[period];
+}
 
 export function ConditionsPageClient() {
   const { center, regionLabel } = useMapRegion();
@@ -30,7 +51,7 @@ export function ConditionsPageClient() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [score, setScore] = useState(0);
-  const [factors, setFactors] = useState<ReturnType<typeof computeFactorScores> | null>(null);
+  const [currentConditions, setCurrentConditions] = useState<CurrentConditions | null>(null);
   const [hourly, setHourly] = useState<Array<{ hour: string; score: number }>>([]);
   const [tideEvents, setTideEvents] = useState<TideEvent[]>([]);
   const [isInland, setIsInland] = useState(false);
@@ -123,7 +144,13 @@ export function ConditionsPageClient() {
 
         const composite = computeCompositeScore(factorScores);
         if (!cancelled) {
-          setFactors(factorScores);
+          setCurrentConditions({
+            pressureMsl: current.pressureMsl,
+            cloudCover: current.cloudCover,
+            windSpeedKmh: current.windSpeedKmh,
+            temperatureC: current.temperatureC,
+            solunar,
+          });
           setScore(composite);
         }
 
@@ -182,28 +209,53 @@ export function ConditionsPageClient() {
   const bestWindow = useMemo(() => findBestWindow(hourly), [hourly]);
   const [pressureDetail, setPressureDetail] = useState("—");
 
-  const factorCards = factors
-    ? [
-        {
-          title: "Pressure",
-          detail: pressureDetail,
-          score: factors.pressure,
-        },
-        {
-          title: isInland ? "Tide" : "Tide",
-          detail: isInland
-            ? "Freshwater — no tide factor"
-            : tideEvents.length
-              ? getTidePhaseAtTime(tideEvents, new Date()).replace(/_/g, " ")
-              : "—",
-          score: factors.tide,
-        },
-        { title: "Cloud", detail: "Cover", score: factors.cloud },
-        { title: "Wind", detail: "Speed", score: factors.wind },
-        { title: "Temp", detail: "Air", score: factors.temperature },
-        { title: "Solunar", detail: "Period", score: factors.solunar },
-      ]
-    : [];
+  const factorCards = useMemo(() => {
+    if (!currentConditions) return [];
+
+    const now = new Date();
+    const tideHeight = getTideHeightAtTime(tideEvents, now);
+
+    return [
+      {
+        title: "Pressure",
+        value: `${Math.round(currentConditions.pressureMsl)} hPa`,
+        detail: pressureDetail,
+      },
+      {
+        title: "Tide",
+        value: isInland
+          ? "N/A"
+          : tideHeight != null
+            ? `${tideHeight.toFixed(1)} m`
+            : "—",
+        detail: isInland
+          ? "Freshwater — no tide factor"
+          : tideEvents.length
+            ? getTidePhaseAtTime(tideEvents, now).replace(/_/g, " ")
+            : "—",
+      },
+      {
+        title: "Cloud",
+        value: `${Math.round(currentConditions.cloudCover)}%`,
+        detail: "cover",
+      },
+      {
+        title: "Wind",
+        value: `${Math.round(currentConditions.windSpeedKmh)} km/h`,
+        detail: "",
+      },
+      {
+        title: "Temp",
+        value: `${Math.round(currentConditions.temperatureC)}°C`,
+        detail: "",
+      },
+      {
+        title: "Solunar",
+        value: formatSolunar(currentConditions.solunar),
+        detail: "",
+      },
+    ];
+  }, [currentConditions, tideEvents, isInland, pressureDetail]);
 
   if (loading) {
     return (
@@ -276,19 +328,24 @@ export function ConditionsPageClient() {
         </div>
 
         <motion.div
-          className="grid grid-cols-2 gap-3"
+          className="grid auto-rows-fr grid-cols-2 gap-3"
           variants={staggerContainer}
           initial="initial"
           animate="animate"
         >
           {factorCards.map((card) => (
-            <motion.div key={card.title} variants={staggerItem}>
-              <Card>
-                <CardContent className="p-3">
+            <motion.div key={card.title} variants={staggerItem} className="h-full">
+              <Card className="h-full">
+                <CardContent className="flex h-full min-h-[5.5rem] flex-col p-3">
                   <p className="text-xs text-muted-foreground">{card.title}</p>
-                  <p className="text-sm capitalize">{card.detail}</p>
-                  <p className="mt-1 text-lg font-bold">
-                    {card.score != null ? `${card.score}/100` : "N/A"}
+                  <p className="mt-1 text-lg font-bold leading-tight">{card.value}</p>
+                  <p
+                    className={cn(
+                      "mt-auto min-h-[2.5rem] text-sm capitalize leading-snug text-muted-foreground line-clamp-2",
+                      !card.detail && "invisible",
+                    )}
+                  >
+                    {card.detail || "\u00a0"}
                   </p>
                 </CardContent>
               </Card>
@@ -300,17 +357,7 @@ export function ConditionsPageClient() {
           <Card>
             <CardContent className="p-4">
               <p className="mb-2 text-sm font-medium">Tide (24h)</p>
-              <svg viewBox="0 0 300 80" className="w-full">
-                <motion.path
-                  d={buildTidePath(tideEvents)}
-                  fill="none"
-                  stroke="#3b82f6"
-                  strokeWidth="2"
-                  initial={{ pathLength: 0 }}
-                  animate={{ pathLength: 1 }}
-                  transition={{ duration: 1.2 }}
-                />
-              </svg>
+              <TideChart events={tideEvents} />
             </CardContent>
           </Card>
         )}
@@ -345,18 +392,3 @@ export function ConditionsPageClient() {
   );
 }
 
-function buildTidePath(events: TideEvent[]): string {
-  if (!events.length) return "M0,40 L300,40";
-  const sorted = [...events].sort(
-    (a, b) => new Date(a.time).getTime() - new Date(b.time).getTime(),
-  );
-  const minH = Math.min(...sorted.map((e) => e.height));
-  const maxH = Math.max(...sorted.map((e) => e.height));
-  const range = maxH - minH || 1;
-  const points = sorted.slice(0, 12).map((e, i) => {
-    const x = (i / Math.max(1, sorted.length - 1)) * 280 + 10;
-    const y = 70 - ((e.height - minH) / range) * 50;
-    return `${i === 0 ? "M" : "L"}${x},${y}`;
-  });
-  return points.join(" ");
-}
