@@ -308,7 +308,7 @@ export function ConditionsPageClient() {
             {hourly.map((h, i) => (
               <motion.div
                 key={h.hour}
-                className="flex w-8 flex-col items-center gap-1"
+                className="flex w-8 flex-col items-center"
                 initial={{ height: 0 }}
                 animate={{ height: "auto" }}
                 transition={{ delay: i * 0.02 }}
@@ -319,9 +319,6 @@ export function ConditionsPageClient() {
                   animate={{ height: `${Math.max(8, h.score)}%` }}
                   style={{ maxHeight: 72 }}
                 />
-                <span className="text-[9px] text-muted-foreground">
-                  {new Date(h.hour).getHours()}
-                </span>
               </motion.div>
             ))}
           </div>

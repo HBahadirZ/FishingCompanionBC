@@ -13,6 +13,7 @@ import { motion } from "framer-motion";
 import { Locate } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { toast } from "@/hooks/use-toast";
 import { useMapRegion } from "@/lib/context/MapRegionContext";
 import { useUserPreferences } from "@/lib/context/UserPreferencesContext";
 import { BC_DEFAULT_ZOOM } from "@/lib/constants/regions";
@@ -338,27 +339,20 @@ export function FishingMap({ stocking, mapFocus }: FishingMapProps) {
   return (
     <div className="relative flex flex-1 flex-col">
       <div className="pointer-events-none absolute left-0 right-0 top-0 z-10 flex flex-col gap-2 p-3">
-        <div className="pointer-events-auto flex gap-2 overflow-x-auto pr-14">
+        <div className="flex gap-2 overflow-x-auto pr-14">
           <button
             type="button"
-            disabled={!hasRegulationZones}
-            onClick={() => setShowRegulations((on) => !on)}
-            className={cn(
-              "shrink-0 rounded-full border px-3 py-1 text-xs font-medium disabled:opacity-40",
-              showRegulations
-                ? "border-primary bg-primary text-primary-foreground"
-                : "border-border bg-card/90 text-foreground backdrop-blur",
-            )}
+            onClick={() =>
+              toast({
+                title: "Coming soon...",
+                duration: 3000,
+              })
+            }
+            className="pointer-events-auto shrink-0 rounded-full border border-border bg-card/90 px-3 py-1 text-xs font-medium text-foreground backdrop-blur"
           >
             Regulations
           </button>
         </div>
-        {showRegulations && !hasRegulationZones && (
-          <p className="pointer-events-auto rounded-lg bg-card/90 px-3 py-1.5 text-xs text-muted-foreground backdrop-blur">
-            Regulation zone maps are not available yet — check the BC Freshwater
-            Fishing Synopsis for rules in your area.
-          </p>
-        )}
         {mapLoadError && (
           <p className="pointer-events-auto rounded-lg border border-destructive/50 bg-destructive/10 px-3 py-2 text-xs text-foreground backdrop-blur">
             {mapLoadError}
