@@ -24,7 +24,7 @@ interface UserPreferencesContextValue extends UserPreferences {
 
 const defaultPreferences: UserPreferences = {
   showLastStockedOnMap: true,
-  waterDisplayMode: "circle",
+  waterDisplayMode: "highlight",
 };
 
 const UserPreferencesContext =

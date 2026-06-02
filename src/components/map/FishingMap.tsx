@@ -14,7 +14,10 @@ import { Locate } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { toast } from "@/hooks/use-toast";
-import { useMapRegion } from "@/lib/context/MapRegionContext";
+import {
+  MAP_REGION_STORAGE_KEY,
+  useMapRegion,
+} from "@/lib/context/MapRegionContext";
 import { useUserPreferences } from "@/lib/context/UserPreferencesContext";
 import { BC_DEFAULT_ZOOM } from "@/lib/constants/regions";
 import { WaterBodySheet } from "@/components/map/WaterBodySheet";
@@ -36,6 +39,13 @@ const ZONE_COLORS: Record<string, string> = {
 };
 
 const EMPTY_FC: FeatureCollection = { type: "FeatureCollection", features: [] };
+
+const LOCATE_ZOOM = 10;
+
+const GEO_OPTIONS: PositionOptions = {
+  timeout: 2500,
+  maximumAge: 300_000,
+};
 
 const WATERS_POLYGON_LAYERS = [
   "waters-fill",
@@ -84,6 +94,7 @@ export function FishingMap({ stocking, mapFocus }: FishingMapProps) {
   const [selected, setSelected] = useState<Record<string, unknown> | null>(null);
   const [mapLoadError, setMapLoadError] = useState<string | null>(null);
   const polygonFetchRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const autoLocatedRef = useRef(false);
 
   const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
   const focusKey = mapFocus
@@ -272,17 +283,40 @@ export function FishingMap({ stocking, mapFocus }: FishingMapProps) {
     [waterDisplayMode, waterPolygons, waterPoints],
   );
 
-  const handleLocate = () => {
-    navigator.geolocation?.getCurrentPosition((pos) => {
+  const flyToCoordinates = useCallback(
+    (lng: number, lat: number) => {
       mapRef.current?.flyTo({
-        center: [pos.coords.longitude, pos.coords.latitude],
-        zoom: 10,
+        center: [lng, lat],
+        zoom: LOCATE_ZOOM,
+        duration: 1200,
+        essential: true,
       });
-      setRegion({
-        center: [pos.coords.longitude, pos.coords.latitude],
-        zoom: 10,
-      });
-    });
+      setRegion({ center: [lng, lat], zoom: LOCATE_ZOOM });
+    },
+    [setRegion],
+  );
+
+  const tryAutoLocate = useCallback(() => {
+    if (mapFocus || autoLocatedRef.current || !navigator.geolocation) return;
+    try {
+      if (sessionStorage.getItem(MAP_REGION_STORAGE_KEY)) return;
+    } catch {
+      /* ignore */
+    }
+    autoLocatedRef.current = true;
+    navigator.geolocation.getCurrentPosition(
+      (pos) => flyToCoordinates(pos.coords.longitude, pos.coords.latitude),
+      () => {},
+      GEO_OPTIONS,
+    );
+  }, [mapFocus, flyToCoordinates]);
+
+  const handleLocate = () => {
+    navigator.geolocation?.getCurrentPosition(
+      (pos) => flyToCoordinates(pos.coords.longitude, pos.coords.latitude),
+      () => {},
+      GEO_OPTIONS,
+    );
   };
 
   if (!token) {
@@ -332,9 +366,19 @@ export function FishingMap({ stocking, mapFocus }: FishingMapProps) {
       });
     }
     loadPolygonsForView();
-    applyMapFocus();
-    selectWaterFromFocus();
-  }, [loadPolygonsForView, applyMapFocus, selectWaterFromFocus]);
+    if (mapFocus) {
+      applyMapFocus();
+      selectWaterFromFocus();
+    } else {
+      tryAutoLocate();
+    }
+  }, [
+    mapFocus,
+    loadPolygonsForView,
+    applyMapFocus,
+    selectWaterFromFocus,
+    tryAutoLocate,
+  ]);
 
   return (
     <div className="relative flex flex-1 flex-col">

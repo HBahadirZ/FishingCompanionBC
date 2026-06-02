@@ -28,14 +28,14 @@ const defaultState: MapRegionState = {
 
 const MapRegionContext = createContext<MapRegionContextValue | null>(null);
 
-const STORAGE_KEY = "fishbc-map-region";
+export const MAP_REGION_STORAGE_KEY = "fishbc-map-region";
 
 export function MapRegionProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<MapRegionState>(defaultState);
 
   useEffect(() => {
     try {
-      const raw = sessionStorage.getItem(STORAGE_KEY);
+      const raw = sessionStorage.getItem(MAP_REGION_STORAGE_KEY);
       if (raw) setState(JSON.parse(raw) as MapRegionState);
     } catch {
       /* ignore */
@@ -46,7 +46,7 @@ export function MapRegionProvider({ children }: { children: ReactNode }) {
     setState((prev) => {
       const next = { ...prev, ...partial };
       try {
-        sessionStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+        sessionStorage.setItem(MAP_REGION_STORAGE_KEY, JSON.stringify(next));
       } catch {
         /* ignore */
       }
