@@ -6,7 +6,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
       <StaleDataBanner />
-      <main className="flex min-h-0 flex-1 flex-col pb-16">{children}</main>
+      <main className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-y-contain pb-16 [-webkit-overflow-scrolling:touch]">
+        {children}
+      </main>
       <BottomNav />
       <InstallPrompt />
     </>

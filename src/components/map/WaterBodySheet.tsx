@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import useSWR from "swr";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useDragControls } from "framer-motion";
 import { sheetSpring } from "@/lib/motion";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -26,6 +26,7 @@ export function WaterBodySheet({
   onClose,
 }: WaterBodySheetProps) {
   const router = useRouter();
+  const dragControls = useDragControls();
   const open = !!properties;
 
   const name = String(properties?.name ?? properties?.lake ?? "Water body");
@@ -83,6 +84,8 @@ export function WaterBodySheet({
           />
           <motion.div
             drag="y"
+            dragControls={dragControls}
+            dragListener={false}
             dragConstraints={{ top: 0, bottom: 0 }}
             dragElastic={0.2}
             onDragEnd={(_, info) => {
@@ -92,9 +95,15 @@ export function WaterBodySheet({
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
             transition={sheetSpring}
-            className="absolute bottom-16 left-0 right-0 z-30 max-h-[55vh] overflow-y-auto rounded-t-2xl border border-border bg-card p-5 shadow-xl"
+            className="absolute bottom-16 left-0 right-0 z-30 flex max-h-[55vh] flex-col rounded-t-2xl border border-border bg-card shadow-xl"
           >
-            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-muted" />
+            <div
+              className="shrink-0 cursor-grab touch-none px-5 pt-3 active:cursor-grabbing"
+              onPointerDown={(e) => dragControls.start(e)}
+            >
+              <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-muted" />
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain px-5 pb-5 [-webkit-overflow-scrolling:touch]">
             <h2 className="text-lg font-semibold">{name}</h2>
             {areaHa != null && (
               <p className="text-sm text-muted-foreground">
@@ -163,6 +172,7 @@ export function WaterBodySheet({
             >
               Add to Logbook
             </Button>
+            </div>
           </motion.div>
         </>
       )}

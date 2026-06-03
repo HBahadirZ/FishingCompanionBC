@@ -9,8 +9,10 @@ export function Providers({ children }: { children: ReactNode }) {
   return (
     <UserPreferencesProvider>
       <MapRegionProvider>
-        {children}
-        <Toaster />
+        <div className="flex min-h-0 flex-1 flex-col">
+          {children}
+          <Toaster />
+        </div>
       </MapRegionProvider>
     </UserPreferencesProvider>
   );

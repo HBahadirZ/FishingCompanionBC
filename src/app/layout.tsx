@@ -46,7 +46,7 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full`}
     >
-      <body className="min-h-full flex flex-col bg-background text-foreground">
+      <body className="flex h-full min-h-0 flex-col overflow-hidden bg-background text-foreground">
         <Providers>{children}</Providers>
       </body>
     </html>
