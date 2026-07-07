@@ -2,6 +2,7 @@ import { slugifyFishGuideName } from "@/lib/data/fish-guide-aliases";
 
 /** Species display name → canonical image slug (without extension). */
 export const SPECIES_IMAGE_ALIASES: Record<string, string> = {
+  "Black Crappie": "crappie-black",
   "Dolly Varden (sea-run)": "dolly-varden",
   Pumpkinseed: "pumpkinseed-bluegill",
   "Winter Steelhead": "steelhead",

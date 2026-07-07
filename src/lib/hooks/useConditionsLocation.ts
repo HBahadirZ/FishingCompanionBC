@@ -33,11 +33,24 @@ function loadStored(): ConditionsLocation | null {
   try {
     const raw = sessionStorage.getItem(CONDITIONS_LOCATION_STORAGE_KEY);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as ConditionsLocation & { source?: string };
+    const parsed = JSON.parse(raw) as {
+      lat: number;
+      lng: number;
+      label: string;
+      source?: ConditionsLocationSource | "manual";
+    };
     if (parsed.source === "manual") {
       return { ...parsed, source: "search" };
     }
-    return parsed;
+    if (
+      parsed.source === "gps" ||
+      parsed.source === "search" ||
+      parsed.source === "map" ||
+      parsed.source === "fallback"
+    ) {
+      return { lat: parsed.lat, lng: parsed.lng, label: parsed.label, source: parsed.source };
+    }
+    return null;
   } catch {
     /* ignore */
   }
