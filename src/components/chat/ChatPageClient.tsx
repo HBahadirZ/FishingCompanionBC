@@ -12,12 +12,13 @@ import {
   Sparkles,
   RotateCcw,
   Wrench,
-  Mic,
+  // Mic,
 } from "lucide-react";
 import { PageTransition } from "@/components/navigation/PageTransition";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { useSpeechRecognition } from "@/hooks/useSpeechRecognition";
+// Voice input disabled — Web Speech API is unreliable across browsers.
+// import { useSpeechRecognition } from "@/hooks/useSpeechRecognition";
 import {
   loadChatMessages,
   saveChatMessages,
@@ -117,21 +118,21 @@ export function ChatPageClient() {
     setInput("");
   }
 
-  const {
-    supported: speechSupported,
-    listening,
-    interimTranscript,
-    error: speechError,
-    toggle: toggleSpeech,
-    stop: stopSpeech,
-    clearError: clearSpeechError,
-  } = useSpeechRecognition({
-    onFinalTranscript: (text) => submit(text),
-  });
-
-  useEffect(() => {
-    if (busy && listening) stopSpeech();
-  }, [busy, listening, stopSpeech]);
+  // const {
+  //   supported: speechSupported,
+  //   listening,
+  //   interimTranscript,
+  //   error: speechError,
+  //   toggle: toggleSpeech,
+  //   stop: stopSpeech,
+  //   clearError: clearSpeechError,
+  // } = useSpeechRecognition({
+  //   onFinalTranscript: (text) => submit(text),
+  // });
+  //
+  // useEffect(() => {
+  //   if (busy && listening) stopSpeech();
+  // }, [busy, listening, stopSpeech]);
 
   useEffect(() => {
     let cancelled = false;
@@ -173,7 +174,7 @@ export function ChatPageClient() {
 
   async function handleNewChat() {
     stop();
-    stopSpeech();
+    // stopSpeech();
     setMessages([]);
     await clearChatMessages().catch(() => {});
   }
@@ -268,28 +269,7 @@ export function ChatPageClient() {
                 <MapPin className="h-4 w-4" />
               )}
             </button>
-            {speechSupported && (
-              <button
-                type="button"
-                onClick={() => {
-                  clearSpeechError();
-                  if (!busy) toggleSpeech();
-                }}
-                disabled={busy}
-                title={listening ? "Stop listening" : "Speak your question"}
-                aria-label={listening ? "Stop listening" : "Speak your question"}
-                aria-pressed={listening}
-                className={cn(
-                  "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border transition-colors",
-                  listening
-                    ? "border-destructive/50 bg-destructive/10 text-destructive animate-pulse"
-                    : "border-border text-muted-foreground hover:bg-accent",
-                  busy && "pointer-events-none opacity-50",
-                )}
-              >
-                <Mic className="h-4 w-4" />
-              </button>
-            )}
+            {/* Voice input disabled — re-enable when useSpeechRecognition is wired back in */}
             <form
               className="flex flex-1 items-end gap-2"
               onSubmit={(e) => {
@@ -298,21 +278,16 @@ export function ChatPageClient() {
               }}
             >
               <textarea
-                value={listening ? interimTranscript || input : input}
-                onChange={(e) => {
-                  if (!listening) setInput(e.target.value);
-                }}
-                readOnly={listening}
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && !e.shiftKey) {
                     e.preventDefault();
-                    if (!listening) submit(input);
+                    submit(input);
                   }
                 }}
                 rows={1}
-                placeholder={
-                  listening ? "Listening…" : "Ask about fishing in BC…"
-                }
+                placeholder="Ask about fishing in BC…"
                 className="max-h-32 min-h-[40px] flex-1 resize-none rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               />
               {busy ? (
@@ -344,16 +319,6 @@ export function ChatPageClient() {
           {coords && (
             <p className="mx-auto mt-1.5 max-w-lg text-[10px] text-muted-foreground">
               Location shared with the assistant for nearby suggestions.
-            </p>
-          )}
-          {speechError && (
-            <p className="mx-auto mt-1.5 max-w-lg text-[10px] text-destructive">
-              {speechError}
-            </p>
-          )}
-          {listening && (
-            <p className="mx-auto mt-1.5 max-w-lg text-[10px] text-primary">
-              Tap the microphone again when you are done speaking.
             </p>
           )}
         </div>
