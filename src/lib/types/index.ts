@@ -99,6 +99,14 @@ export interface MapPin {
   lng: number;
 }
 
+/** A persisted AI chat message. `message` holds the full AI SDK UIMessage JSON. */
+export interface ChatMessageRecord {
+  id: string;
+  role: "user" | "assistant" | "system";
+  createdAt: number;
+  message: unknown;
+}
+
 export type EncounterLikelihood =
   | "Very High"
   | "High"

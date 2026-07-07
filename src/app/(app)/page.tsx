@@ -1,10 +1,11 @@
-import { MapPageClient } from "@/components/map/MapPageClient";
+import { ChatPageClient } from "@/components/chat/ChatPageClient";
 
 export const metadata = {
-  title: "Map",
-  description: "Explore BC fishable waters, stocking, and regulations",
+  title: "Ask AI",
+  description:
+    "Chat with an AI fishing assistant about BC tidal and freshwater fishing",
 };
 
-export default function MapPage() {
-  return <MapPageClient />;
+export default function HomePage() {
+  return <ChatPageClient />;
 }

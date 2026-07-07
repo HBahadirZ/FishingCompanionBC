@@ -3,15 +3,23 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
-import { Map, Fish, BookOpen, CloudSun, Settings } from "lucide-react";
+import {
+  MessageCircle,
+  Map,
+  Fish,
+  BookOpen,
+  CloudSun,
+  Settings,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const tabs = [
-  { href: "/", label: "Map", icon: Map },
+  { href: "/", label: "Ask", icon: MessageCircle },
+  { href: "/map", label: "Map", icon: Map },
   { href: "/fish", label: "Fish", icon: Fish },
   { href: "/logbook", label: "Log", icon: BookOpen },
   { href: "/conditions", label: "Cond", icon: CloudSun },
-  { href: "/settings", label: "Settings", icon: Settings },
+  { href: "/settings", label: "More", icon: Settings },
 ] as const;
 
 export function BottomNav() {
@@ -28,14 +36,14 @@ export function BottomNav() {
               key={href}
               href={href}
               className={cn(
-                "relative flex flex-1 flex-col items-center gap-0.5 py-2 text-xs transition-colors",
+                "relative flex flex-1 flex-col items-center gap-0.5 px-1 py-2 text-[10px] transition-colors",
                 active ? "text-primary" : "text-muted-foreground",
               )}
             >
               {active && (
                 <motion.div
                   layoutId="tab-underline"
-                  className="absolute top-0 left-1/2 h-0.5 w-8 -translate-x-1/2 rounded-full bg-primary"
+                  className="absolute top-0 left-1/2 h-0.5 w-7 -translate-x-1/2 rounded-full bg-primary"
                   transition={{ type: "spring", stiffness: 400, damping: 40 }}
                 />
               )}
