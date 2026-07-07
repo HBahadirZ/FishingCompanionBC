@@ -12,8 +12,16 @@ import { cn } from "@/lib/utils";
 import { StockingAlertForm } from "@/components/settings/StockingAlertForm";
 
 export function SettingsPageClient() {
-  const { showLastStockedOnMap, waterDisplayMode, setShowLastStockedOnMap, setWaterDisplayMode } =
-    useUserPreferences();
+  const {
+    showLastStockedOnMap,
+    waterDisplayMode,
+    aiIdentifyEnabled,
+    measurementUnits,
+    setShowLastStockedOnMap,
+    setWaterDisplayMode,
+    setAiIdentifyEnabled,
+    setMeasurementUnits,
+  } = useUserPreferences();
 
   const entries = useLiveQuery(
     () => getDb().entries.orderBy("date").reverse().toArray(),
@@ -103,6 +111,62 @@ export function SettingsPageClient() {
         </section>
 
         <section className="space-y-2">
+          <h2 className="text-sm font-medium">Catch logging</h2>
+          <p className="text-xs text-muted-foreground">
+            Use AI to identify the species and estimate size from your catch photo.
+          </p>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={aiIdentifyEnabled}
+            onClick={() => setAiIdentifyEnabled(!aiIdentifyEnabled)}
+            className={cn(
+              "flex w-full items-center justify-between rounded-lg border px-4 py-3 text-sm",
+              aiIdentifyEnabled ? "border-primary bg-primary/10" : "border-border bg-card",
+            )}
+          >
+            <span>AI catch identification</span>
+            <span
+              className={cn(
+                "rounded-full px-2 py-0.5 text-xs font-medium",
+                aiIdentifyEnabled
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-muted text-muted-foreground",
+              )}
+            >
+              {aiIdentifyEnabled ? "On" : "Off"}
+            </span>
+          </button>
+          <div className="space-y-2">
+            <p className="text-xs text-muted-foreground">
+              Units for catch length and weight in the logbook.
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              {(
+                [
+                  ["imperial", "Imperial (ft, lb)"],
+                  ["metric", "Metric (cm, kg)"],
+                ] as const
+              ).map(([mode, label]) => (
+                <button
+                  key={mode}
+                  type="button"
+                  onClick={() => setMeasurementUnits(mode)}
+                  className={cn(
+                    "rounded-lg border px-3 py-2 text-sm font-medium",
+                    measurementUnits === mode
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border bg-card",
+                  )}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="space-y-2">
           <h2 className="text-sm font-medium">Logbook</h2>
           <p className="text-xs text-muted-foreground">
             Export your entries or restore from a backup.
@@ -111,7 +175,7 @@ export function SettingsPageClient() {
             <Button
               variant="outline"
               className="w-full"
-              onClick={() => exportCsv(entries ?? [])}
+              onClick={() => exportCsv(entries ?? [], measurementUnits)}
             >
               Export CSV
             </Button>

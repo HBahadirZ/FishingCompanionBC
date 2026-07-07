@@ -4,17 +4,34 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useLiveQuery } from "dexie-react-hooks";
 import { motion, AnimatePresence, LayoutGroup } from "framer-motion";
-import { Camera, Loader2, Plus, Trash2 } from "lucide-react";
+import { Camera, Loader2, Plus, Sparkles, Trash2 } from "lucide-react";
 import { PageTransition } from "@/components/navigation/PageTransition";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { getDb } from "@/lib/db/logbook";
-import { findNearestWater, resolveCatchLocation } from "@/lib/logbook/location";
+import {
+  findNearestWater,
+  resolveCatchContext,
+  resolveCatchLocation,
+} from "@/lib/logbook/location";
+import { identifyFish } from "@/lib/ai/identify-fish";
 import { fetchWeather } from "@/lib/weather/open-meteo";
 import { toast } from "@/hooks/use-toast";
 import { loadWatersIndexClient } from "@/lib/data/waters-client";
-import type { LogbookEntry, WaterIndexEntry } from "@/lib/types";
+import { useUserPreferences } from "@/lib/context/UserPreferencesContext";
+import { STOCKING_SPECIES } from "@/lib/constants/species";
+import type { FishGuideQueryResponse, LogbookEntry, WaterIndexEntry } from "@/lib/types";
+import {
+  formatLength,
+  formatWeight,
+  lengthInputValue,
+  lengthUnitLabel,
+  parseLengthInput,
+  parseWeightInput,
+  weightInputValue,
+  weightUnitLabel,
+} from "@/lib/logbook/units";
 import { cn } from "@/lib/utils";
 
 const GEO_OPTIONS: PositionOptions = {
@@ -29,15 +46,29 @@ const EMPTY_FORM: Partial<LogbookEntry> = {
   locationText: "",
 };
 
+async function fetchNearbySpecies(lat: number, lng: number): Promise<string[]> {
+  try {
+    const res = await fetch(`/api/fish-guide?lat=${lat}&lng=${lng}`);
+    if (!res.ok) return [];
+    const data = (await res.json()) as FishGuideQueryResponse;
+    return data.bySpecies?.map((s) => s.name) ?? [];
+  } catch {
+    return [];
+  }
+}
+
 export function LogbookPageClient() {
   const searchParams = useSearchParams();
+  const { aiIdentifyEnabled, measurementUnits } = useUserPreferences();
   const photoInputRef = useRef<HTMLInputElement>(null);
   const watersRef = useRef<WaterIndexEntry[]>([]);
   const [showForm, setShowForm] = useState(false);
   const [locating, setLocating] = useState(false);
+  const [analyzing, setAnalyzing] = useState(false);
   const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string | null>(null);
   const [waters, setWaters] = useState<WaterIndexEntry[]>([]);
   const [form, setForm] = useState<Partial<LogbookEntry>>(EMPTY_FORM);
+  const [editingId, setEditingId] = useState<number | null>(null);
   const [swipeId, setSwipeId] = useState<number | null>(null);
 
   const entries = useLiveQuery(
@@ -127,20 +158,122 @@ export function LogbookPageClient() {
   const resetForm = useCallback(() => {
     setShowForm(false);
     setLocating(false);
+    setAnalyzing(false);
+    setEditingId(null);
     setForm({ ...EMPTY_FORM, date: new Date().toISOString().slice(0, 16) });
+  }, []);
+
+  const editEntry = useCallback((entry: LogbookEntry) => {
+    setEditingId(entry.id ?? null);
+    setForm({
+      ...entry,
+      date: entry.date.slice(0, 16),
+    });
+    setShowForm(true);
   }, []);
 
   const startEntryWithPhoto = useCallback(
     async (file: File) => {
-      setForm({
-        ...EMPTY_FORM,
-        date: new Date().toISOString().slice(0, 16),
+      const date = new Date().toISOString().slice(0, 16);
+
+      if (!aiIdentifyEnabled) {
+        setEditingId(null);
+        setForm({ ...EMPTY_FORM, date, photoBlob: file });
+        setShowForm(true);
+        await populateLocationFromGps();
+        return;
+      }
+
+      setAnalyzing(true);
+
+      const [ctxResult, idResult] = await Promise.allSettled([
+        resolveCatchContext(watersRef.current),
+        (async () => {
+          let candidates: string[] = [...STOCKING_SPECIES];
+          if (navigator.geolocation) {
+            try {
+              const pos = await new Promise<GeolocationPosition>((resolve, reject) =>
+                navigator.geolocation.getCurrentPosition(resolve, reject, GEO_OPTIONS),
+              );
+              const nearby = await fetchNearbySpecies(
+                pos.coords.latitude,
+                pos.coords.longitude,
+              );
+              candidates = Array.from(new Set([...nearby, ...STOCKING_SPECIES]));
+            } catch {
+              /* use default species list */
+            }
+          }
+          return identifyFish(file, candidates);
+        })(),
+      ]);
+
+      const ctx = ctxResult.status === "fulfilled" ? ctxResult.value : null;
+      const identification =
+        idResult.status === "fulfilled" ? idResult.value : null;
+
+      const entry: LogbookEntry = {
+        date,
+        locationText: ctx?.locationText ?? "",
+        lat: ctx?.lat,
+        lng: ctx?.lng,
+        waterBodyId: ctx?.water?.id,
+        waterBodyName: ctx?.water?.name,
+        species: identification?.species && identification.species !== "Unknown"
+          ? identification.species
+          : EMPTY_FORM.species!,
+        count: identification && identification.count > 0 ? identification.count : 1,
+        sizeCm: identification?.sizeCm ?? undefined,
+        weightG: identification?.weightG ?? undefined,
+        weatherJson: ctx?.weatherJson,
+        notes: identification?.notes || undefined,
         photoBlob: file,
+      };
+
+      setAnalyzing(false);
+
+      if (!identification) {
+        toast({
+          title: "Couldn't identify the fish",
+          description: "Review and fill in the details manually.",
+        });
+        setEditingId(null);
+        setForm({ ...entry, date });
+        setShowForm(true);
+        return;
+      }
+
+      const db = getDb();
+      const id = await db.entries.add(entry);
+      const savedEntry = { ...entry, id: id as number };
+
+      toast({
+        title: `Logged ${savedEntry.species} × ${savedEntry.count}`,
+        description: savedEntry.waterBodyName || savedEntry.locationText || undefined,
+        action: (
+          <div className="flex gap-3">
+            <button
+              type="button"
+              className="text-sm font-medium text-primary"
+              onClick={() => editEntry(savedEntry)}
+            >
+              Edit
+            </button>
+            <button
+              type="button"
+              className="text-sm font-medium text-destructive"
+              onClick={async () => {
+                await getDb().entries.delete(savedEntry.id!);
+              }}
+            >
+              Undo
+            </button>
+          </div>
+        ),
+        duration: 6000,
       });
-      setShowForm(true);
-      await populateLocationFromGps();
     },
-    [populateLocationFromGps],
+    [aiIdentifyEnabled, populateLocationFromGps, editEntry],
   );
 
   const openCamera = useCallback(() => {
@@ -214,7 +347,7 @@ export function LogbookPageClient() {
         /* optional */
       }
     }
-    await db.entries.add({
+    const entry: LogbookEntry = {
       date: form.date ?? new Date().toISOString(),
       locationText: form.locationText ?? "",
       lat: form.lat,
@@ -229,7 +362,12 @@ export function LogbookPageClient() {
       weatherJson,
       notes: form.notes,
       photoBlob: form.photoBlob,
-    });
+    };
+    if (editingId != null) {
+      await db.entries.put({ ...entry, id: editingId });
+    } else {
+      await db.entries.add(entry);
+    }
     resetForm();
   };
 
@@ -296,7 +434,9 @@ export function LogbookPageClient() {
                 layoutId="logbook-fab"
                 className="rounded-xl border border-border bg-card p-4"
               >
-                <h2 className="mb-3 font-semibold">New entry</h2>
+                <h2 className="mb-3 font-semibold">
+                  {editingId != null ? "Edit entry" : "New entry"}
+                </h2>
                 <div className="space-y-3">
                   {photoPreviewUrl ? (
                     <div className="space-y-2">
@@ -373,32 +513,58 @@ export function LogbookPageClient() {
                     />
                   </div>
                   <div className="flex gap-2">
-                    <Input
-                      type="number"
-                      placeholder="Size (cm)"
-                      onChange={(e) =>
-                        setForm({ ...form, sizeCm: parseFloat(e.target.value) })
-                      }
-                    />
-                    <Input
-                      type="number"
-                      placeholder="Weight (g)"
-                      onChange={(e) =>
-                        setForm({ ...form, weightG: parseFloat(e.target.value) })
-                      }
-                    />
+                    <div className="relative flex-1">
+                      <Input
+                        type="number"
+                        step="0.1"
+                        min="0"
+                        placeholder="Length"
+                        className="pr-9"
+                        value={lengthInputValue(form.sizeCm, measurementUnits)}
+                        onChange={(e) => {
+                          setForm({
+                            ...form,
+                            sizeCm: parseLengthInput(e.target.value, measurementUnits),
+                          });
+                        }}
+                      />
+                      <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
+                        {lengthUnitLabel(measurementUnits)}
+                      </span>
+                    </div>
+                    <div className="relative flex-1">
+                      <Input
+                        type="number"
+                        step={measurementUnits === "imperial" ? "0.1" : "0.01"}
+                        min="0"
+                        placeholder="Weight"
+                        className="pr-9"
+                        value={weightInputValue(form.weightG, measurementUnits)}
+                        onChange={(e) => {
+                          setForm({
+                            ...form,
+                            weightG: parseWeightInput(e.target.value, measurementUnits),
+                          });
+                        }}
+                      />
+                      <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
+                        {weightUnitLabel(measurementUnits)}
+                      </span>
+                    </div>
                   </div>
                   <Input
                     placeholder="Gear / method"
+                    value={form.gear ?? ""}
                     onChange={(e) => setForm({ ...form, gear: e.target.value })}
                   />
                   <Input
                     placeholder="Notes"
+                    value={form.notes ?? ""}
                     onChange={(e) => setForm({ ...form, notes: e.target.value })}
                   />
                   <div className="flex gap-2">
                     <Button className="flex-1" onClick={handleSave}>
-                      Save
+                      {editingId != null ? "Update" : "Save"}
                     </Button>
                     <Button variant="ghost" onClick={resetForm}>
                       Cancel
@@ -430,20 +596,31 @@ export function LogbookPageClient() {
                       setSwipeId(null);
                     }}
                     className={cn(
-                      "rounded-xl border border-border bg-card p-4",
+                      "cursor-pointer rounded-xl border border-border bg-card p-4",
                       swipeId === entry.id && "border-destructive/50",
                     )}
+                    onClick={() => editEntry(entry)}
                   >
                     <p className="font-medium">{entry.species} × {entry.count}</p>
                     <p className="text-sm text-muted-foreground">
                       {entry.waterBodyName || entry.locationText}
                     </p>
+                    {(entry.sizeCm != null || entry.weightG != null) && (
+                      <p className="text-xs text-muted-foreground">
+                        {entry.sizeCm != null ? formatLength(entry.sizeCm, measurementUnits) : null}
+                        {entry.sizeCm != null && entry.weightG != null ? " · " : null}
+                        {entry.weightG != null ? formatWeight(entry.weightG, measurementUnits) : null}
+                      </p>
+                    )}
                     <p className="text-xs text-muted-foreground">{entry.date}</p>
                     {entry.id && (
                       <button
                         type="button"
                         className="absolute right-3 top-3 text-destructive"
-                        onClick={() => handleDelete(entry.id!)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDelete(entry.id!);
+                        }}
                         aria-label="Delete"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -456,7 +633,18 @@ export function LogbookPageClient() {
           </div>
         ))}
 
-        {!showForm && (
+        {analyzing && (
+          <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-3 bg-background/80 backdrop-blur-sm">
+            <div className="relative flex h-16 w-16 items-center justify-center">
+              <Loader2 className="absolute h-16 w-16 animate-spin text-primary/40" />
+              <Sparkles className="h-7 w-7 text-primary" />
+            </div>
+            <p className="text-sm font-medium">Analyzing catch…</p>
+            <p className="text-xs text-muted-foreground">Identifying species and size</p>
+          </div>
+        )}
+
+        {!showForm && !analyzing && (
           <motion.button
             layoutId="logbook-fab"
             type="button"
