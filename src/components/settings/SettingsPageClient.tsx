@@ -1,11 +1,13 @@
 "use client";
 
+import { useCallback } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { PageTransition } from "@/components/navigation/PageTransition";
 import { Button } from "@/components/ui/button";
 import { useUserPreferences } from "@/lib/context/UserPreferencesContext";
 import { getDb } from "@/lib/db/logbook";
-import { exportCsv } from "@/lib/logbook/export";
+import { exportCsv, exportJson, exportPdf, parseImportJson } from "@/lib/logbook/export";
+import { toast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { StockingAlertForm } from "@/components/settings/StockingAlertForm";
 
@@ -18,6 +20,25 @@ export function SettingsPageClient() {
     [],
     [],
   );
+
+  const handleImport = useCallback(() => {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = "application/json";
+    input.onchange = async () => {
+      const file = input.files?.[0];
+      if (!file) return;
+      const text = await file.text();
+      const imported = parseImportJson(text);
+      const db = getDb();
+      for (const e of imported) {
+        const { id: _id, ...rest } = e;
+        await db.entries.add(rest);
+      }
+      toast({ title: `Imported ${imported.length} entries` });
+    };
+    input.click();
+  }, []);
 
   return (
     <PageTransition>
@@ -82,14 +103,36 @@ export function SettingsPageClient() {
         </section>
 
         <section className="space-y-2">
-          <h2 className="text-sm font-medium">Export logbook</h2>
-          <Button
-            variant="outline"
-            className="w-full"
-            onClick={() => exportCsv(entries ?? [])}
-          >
-            Export CSV
-          </Button>
+          <h2 className="text-sm font-medium">Logbook</h2>
+          <p className="text-xs text-muted-foreground">
+            Export your entries or restore from a backup.
+          </p>
+          <div className="space-y-2">
+            <Button
+              variant="outline"
+              className="w-full"
+              onClick={() => exportCsv(entries ?? [])}
+            >
+              Export CSV
+            </Button>
+            <Button
+              variant="outline"
+              className="w-full"
+              onClick={() => exportPdf(entries ?? [])}
+            >
+              Export PDF
+            </Button>
+            <Button
+              variant="outline"
+              className="w-full"
+              onClick={() => exportJson(entries ?? [])}
+            >
+              Backup JSON
+            </Button>
+            <Button variant="outline" className="w-full" onClick={handleImport}>
+              Import JSON
+            </Button>
+          </div>
         </section>
 
         <section className="space-y-2">

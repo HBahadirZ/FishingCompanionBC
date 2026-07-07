@@ -278,6 +278,8 @@ export function FishingMap({ stocking, mapFocus }: FishingMapProps) {
       setSelected({
         ...enrichFromPointIndex(props, waterPoints),
         layer,
+        lat: props.lat ?? e.lngLat.lat,
+        lng: props.lng ?? e.lngLat.lng,
       });
     },
     [waterDisplayMode, waterPolygons, waterPoints],

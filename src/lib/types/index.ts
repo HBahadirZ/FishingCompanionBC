@@ -121,10 +121,21 @@ export interface FishGuideSpeciesAtWater {
   tips: string;
 }
 
+export type FishGuideWaterType = "lake" | "river" | "tidal";
+
+export interface FishGuideCoverage {
+  minLat: number;
+  maxLat: number;
+  minLng: number;
+  maxLng: number;
+}
+
 export interface FishGuideWater {
   id: string;
   name: string;
-  type: "lake" | "river";
+  type: FishGuideWaterType;
+  region: string;
+  regionLabel: string;
   lat?: number;
   lng?: number;
   watersIndexId?: string;
@@ -134,7 +145,9 @@ export interface FishGuideWater {
 export interface FishGuideSpeciesWaterRef {
   waterId: string;
   waterName: string;
-  waterType: "lake" | "river";
+  waterType: FishGuideWaterType;
+  region: string;
+  regionLabel: string;
   lat?: number;
   lng?: number;
   bestSeason: string;
@@ -151,6 +164,15 @@ export interface FishGuideData {
   version: number;
   generatedAt: string;
   legend: Record<EncounterLikelihood, string>;
+  coverage?: FishGuideCoverage;
   waters: FishGuideWater[];
   bySpecies: FishGuideSpeciesEntry[];
+}
+
+export interface FishGuideQueryResponse {
+  legend: FishGuideData["legend"];
+  waters: FishGuideWater[];
+  bySpecies: FishGuideSpeciesEntry[];
+  anchor: { lat: number; lng: number };
+  radiusKm: number;
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo } from "react";
 import { useRouter } from "next/navigation";
 import useSWR from "swr";
 import Link from "next/link";
@@ -8,9 +9,9 @@ import { sheetSpring } from "@/lib/motion";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { encounterBadgeVariant } from "@/lib/constants/encounter";
-import { matchFishGuideWater } from "@/lib/data/fish-guide-aliases";
+import { useGuideLocation } from "@/lib/hooks/useGuideLocation";
 import { ENCOUNTER_RANK } from "@/lib/types";
-import type { FishGuideData, StockingEvent } from "@/lib/types";
+import type { FishGuideQueryResponse, StockingEvent } from "@/lib/types";
 
 const fishGuideFetcher = (url: string) => fetch(url).then((r) => r.json());
 
@@ -20,6 +21,11 @@ interface WaterBodySheetProps {
   onClose: () => void;
 }
 
+function waterTypeLabel(type: string): string {
+  if (type === "tidal") return "Tidal / salt";
+  return type.charAt(0).toUpperCase() + type.slice(1);
+}
+
 export function WaterBodySheet({
   properties,
   stocking,
@@ -27,21 +33,40 @@ export function WaterBodySheet({
 }: WaterBodySheetProps) {
   const router = useRouter();
   const dragControls = useDragControls();
+  const { location } = useGuideLocation();
   const open = !!properties;
 
   const name = String(properties?.name ?? properties?.lake ?? "Water body");
   const areaHa = properties?.areaHa ?? properties?.AREA_HA;
   const region = String(properties?.region ?? "");
 
-  const { data: fishGuide } = useSWR<FishGuideData>(
-    open ? "/data/fish-guide.json" : null,
+  const featureLat = Number(properties?.lat);
+  const featureLng = Number(properties?.lng);
+  const anchorLat = Number.isFinite(featureLat)
+    ? featureLat
+    : location?.lat;
+  const anchorLng = Number.isFinite(featureLng)
+    ? featureLng
+    : location?.lng;
+
+  const guideUrl = useMemo(() => {
+    if (!open || anchorLat == null || anchorLng == null) return null;
+    const q = new URLSearchParams({
+      lat: String(anchorLat),
+      lng: String(anchorLng),
+      radiusKm: "15",
+      name,
+    });
+    return `/api/fish-guide?${q}`;
+  }, [open, anchorLat, anchorLng, name]);
+
+  const { data: guideResponse } = useSWR<FishGuideQueryResponse>(
+    guideUrl,
     fishGuideFetcher,
     { revalidateOnFocus: false },
   );
 
-  const guideWater = fishGuide?.waters
-    ? matchFishGuideWater(name, fishGuide.waters)
-    : undefined;
+  const guideWater = guideResponse?.waters[0];
 
   const sortedSpecies = guideWater
     ? [...guideWater.species].sort(
@@ -104,74 +129,98 @@ export function WaterBodySheet({
               <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-muted" />
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain px-5 pb-5 [-webkit-overflow-scrolling:touch]">
-            <h2 className="text-lg font-semibold">{name}</h2>
-            {areaHa != null && (
-              <p className="text-sm text-muted-foreground">
-                {Number(areaHa).toLocaleString()} ha
-                {region ? ` · ${region}` : ""}
-              </p>
-            )}
-            <section className="mt-4 space-y-2 text-sm">
-              <div>
-                <p className="font-medium text-muted-foreground">Regulations</p>
-                <p>{regulation}</p>
-              </div>
-              {lastStocking && (
-                <div>
-                  <p className="font-medium text-muted-foreground">Last stocking</p>
-                  <p>
-                    {lastStocking.count.toLocaleString()} {lastStocking.species}{" "}
-                    on {lastStocking.date}
-                  </p>
+              <h2 className="text-lg font-semibold">{name}</h2>
+              {areaHa != null && (
+                <p className="text-sm text-muted-foreground">
+                  {Number(areaHa).toLocaleString()} ha
+                  {region ? ` · ${region}` : ""}
+                </p>
+              )}
+              {guideWater && (
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  <Badge variant="outline">
+                    {waterTypeLabel(guideWater.type)}
+                  </Badge>
+                  <Badge variant="secondary">{guideWater.regionLabel}</Badge>
                 </div>
               )}
-              {sortedSpecies.length > 0 && (
+              <section className="mt-4 space-y-2 text-sm">
                 <div>
-                  <p className="font-medium text-muted-foreground">Target species</p>
-                  <ul className="mt-2 space-y-2">
-                    {sortedSpecies.slice(0, 5).map((sp) => (
-                      <li
-                        key={sp.name}
-                        className="rounded-lg border border-border bg-muted/20 px-3 py-2"
-                      >
-                        <div className="flex flex-wrap items-center justify-between gap-1">
-                          <span className="font-medium">{sp.name}</span>
-                          <Badge variant={encounterBadgeVariant(sp.encounter)}>
-                            {sp.encounter}
-                          </Badge>
-                        </div>
-                        {sp.bestSeason && (
-                          <p className="mt-1 text-xs text-muted-foreground">
-                            {sp.bestSeason}
-                          </p>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                  {sortedSpecies.length > 5 && (
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      +{sortedSpecies.length - 5} more in the{" "}
-                      <Link href="/fish" className="text-primary underline">
-                        fish guide
+                  <p className="font-medium text-muted-foreground">
+                    Regulations
+                  </p>
+                  <p>{regulation}</p>
+                </div>
+                {lastStocking && (
+                  <div>
+                    <p className="font-medium text-muted-foreground">
+                      Last stocking
+                    </p>
+                    <p>
+                      {lastStocking.count.toLocaleString()}{" "}
+                      {lastStocking.species} on {lastStocking.date}
+                    </p>
+                  </div>
+                )}
+                {sortedSpecies.length > 0 ? (
+                  <div>
+                    <p className="font-medium text-muted-foreground">
+                      Target species
+                    </p>
+                    <ul className="mt-2 space-y-2">
+                      {sortedSpecies.map((sp) => (
+                        <li
+                          key={sp.name}
+                          className="rounded-lg border border-border bg-muted/20 px-3 py-2"
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-1">
+                            <span className="font-medium">{sp.name}</span>
+                            <Badge
+                              variant={encounterBadgeVariant(sp.encounter)}
+                            >
+                              {sp.encounter}
+                            </Badge>
+                          </div>
+                          {sp.bestSeason && (
+                            <p className="mt-1 text-xs text-muted-foreground">
+                              {sp.bestSeason}
+                            </p>
+                          )}
+                          {sp.tips && (
+                            <p className="mt-1.5 text-xs leading-relaxed">
+                              {sp.tips}
+                            </p>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="mt-2">
+                      <Link href="/fish" className="text-xs text-primary underline">
+                        Open fish guide
                       </Link>
                     </p>
-                  )}
-                </div>
-              )}
-            </section>
-            <Button
-              className="mt-4 w-full"
-              onClick={() => {
-                const q = new URLSearchParams({
-                  water: name,
-                  lat: String(properties?.lat ?? ""),
-                  lng: String(properties?.lng ?? ""),
-                });
-                router.push(`/logbook?${q}`);
-              }}
-            >
-              Add to Logbook
-            </Button>
+                  </div>
+                ) : (
+                  guideUrl && (
+                    <p className="text-xs text-muted-foreground">
+                      No BC fish guide entry nearby for this water.
+                    </p>
+                  )
+                )}
+              </section>
+              <Button
+                className="mt-4 w-full"
+                onClick={() => {
+                  const q = new URLSearchParams({
+                    water: name,
+                    lat: String(properties?.lat ?? anchorLat ?? ""),
+                    lng: String(properties?.lng ?? anchorLng ?? ""),
+                  });
+                  router.push(`/logbook?${q}`);
+                }}
+              >
+                Add to Logbook
+              </Button>
             </div>
           </motion.div>
         </>

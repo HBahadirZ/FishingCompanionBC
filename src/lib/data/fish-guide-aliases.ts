@@ -3,29 +3,32 @@ export const FISH_GUIDE_LAKE_ALIASES: Record<string, string> = {
   "Lafarge Lake (Coquitlam)": "Lafarge Lake",
   "Deer Lake (Burnaby)": "Deer Lake",
   "Burnaby Lake": "Burnaby Lake",
-  "Buntzen Lake (Port Moody/Anmore)": "Buntzen Lake",
+  "Buntzen Lake (Port Moody)": "Buntzen Lake",
   "Sasamat Lake (Port Moody)": "Sasamat Lake",
   "Alouette Lake (Golden Ears)": "Alouette Lake",
   "Como Lake (Coquitlam)": "Como Lake",
   "Cultus Lake (Chilliwack)": "Cultus Lake",
-  "Pitt Lake (Pitt Meadows)": "Pitt Lake",
+  "Pitt Lake": "Pitt Lake",
   "Hicks Lake (Sasquatch Park)": "Hicks Lake",
-  "Alice Lake (Squamish)": "Alice Lake",
+  "Harrison Lake": "Harrison Lake",
+  "Cowichan Lake (VI)": "Cowichan Lake",
+  "Sproat Lake (Port Alberni)": "Sproat Lake",
+  "Buttle Lake (Strathcona)": "Buttle Lake",
+  "Bamberton / Shawnigan Lake": "Shawnigan Lake",
+  "Kootenay Lake (S. Okanagan area)": "Kootenay Lake",
+  "Arrow Lakes (Upper & Lower)": "Arrow Lake",
+  "108 Mile Lake / Bonaparte Lake": "Bonaparte Lake",
+  "Williston Lake (Reservoir)": "Williston Lake",
+  "Stuart Lake (Fort St. James)": "Stuart Lake",
+  "Charlie Lake (Fort St. John)": "Charlie Lake",
+  "Carp Lake (Central Interior)": "Carp Lake",
 };
 
-/** River access points for map flyTo (not in waters-index). */
+/** @deprecated Use fish-guide-access-points.json at import time */
 export const FISH_GUIDE_RIVER_ACCESS: Record<
   string,
   { lat: number; lng: number }
-> = {
-  "Fraser River (Main Stem)": { lat: 49.157, lng: -122.31 },
-  "Chilliwack / Vedder River": { lat: 49.104, lng: -121.958 },
-  "Squamish River": { lat: 49.702, lng: -123.155 },
-  "Stave River": { lat: 49.248, lng: -122.42 },
-  "Coquitlam River": { lat: 49.278, lng: -122.835 },
-  "Pitt River": { lat: 49.22, lng: -122.68 },
-  "Chehalis River": { lat: 49.365, lng: -121.96 },
-};
+> = {};
 
 export function slugifyFishGuideName(name: string): string {
   return name
@@ -41,11 +44,14 @@ export function matchFishGuideWater<
   const lower = mapName.toLowerCase().trim();
   for (const w of waters) {
     const alias = (FISH_GUIDE_LAKE_ALIASES[w.name] ?? w.name).toLowerCase();
+    const wLower = w.name.toLowerCase();
     if (
-      w.name.toLowerCase() === lower ||
+      wLower === lower ||
       alias === lower ||
       alias.startsWith(lower) ||
-      lower.startsWith(alias.split(" ")[0] ?? "")
+      lower.startsWith(alias.split(" ")[0] ?? "") ||
+      wLower.startsWith(lower) ||
+      lower.startsWith(wLower.split(" ")[0] ?? "")
     ) {
       return w;
     }

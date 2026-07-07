@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import useSWR from "swr";
 import { motion, AnimatePresence } from "framer-motion";
@@ -11,7 +11,13 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { encounterBadgeVariant } from "@/lib/constants/encounter";
-import type { EncounterLikelihood, FishGuideData } from "@/lib/types";
+import { sortSpeciesWatersByDistance } from "@/lib/data/fish-guide-query";
+import { useGuideLocation } from "@/lib/hooks/useGuideLocation";
+import type {
+  EncounterLikelihood,
+  FishGuideQueryResponse,
+  FishGuideSpeciesEntry,
+} from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const fetcher = (url: string) => fetch(url).then((r) => r.json());
@@ -20,13 +26,25 @@ export function FishGuidePageClient() {
   const [selectedSpecies, setSelectedSpecies] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [showLegend, setShowLegend] = useState(false);
+  const { location, loading: locationLoading } = useGuideLocation();
 
-  const { data, isLoading } = useSWR<FishGuideData>(
-    "/data/fish-guide.json",
+  const guideUrl = useMemo(() => {
+    if (!location) return null;
+    const q = new URLSearchParams({
+      lat: String(location.lat),
+      lng: String(location.lng),
+      radiusKm: "50",
+    });
+    return `/api/fish-guide?${q}`;
+  }, [location]);
+
+  const { data, isLoading: guideLoading } = useSWR<FishGuideQueryResponse>(
+    guideUrl,
     fetcher,
     { revalidateOnFocus: false, dedupingInterval: 300_000 },
   );
 
+  const isLoading = locationLoading || guideLoading;
   const bySpecies = data?.bySpecies ?? [];
   const q = search.trim().toLowerCase();
   const filteredSpecies = q
@@ -34,6 +52,31 @@ export function FishGuidePageClient() {
     : bySpecies;
 
   const speciesEntry = bySpecies.find((s) => s.name === selectedSpecies);
+
+  if (selectedSpecies && speciesEntry && location) {
+    const sortedEntry: FishGuideSpeciesEntry = {
+      ...speciesEntry,
+      waters: sortSpeciesWatersByDistance(
+        speciesEntry.waters,
+        location.lat,
+        location.lng,
+      ),
+    };
+    return (
+      <PageTransition>
+        <SpeciesDetailView
+          entry={sortedEntry}
+          legend={data?.legend}
+          onBack={() => {
+            setSelectedSpecies(null);
+            setShowLegend(false);
+          }}
+          showLegend={showLegend}
+          onToggleLegend={() => setShowLegend((v) => !v)}
+        />
+      </PageTransition>
+    );
+  }
 
   if (selectedSpecies && speciesEntry) {
     return (
@@ -58,7 +101,7 @@ export function FishGuidePageClient() {
         <div>
           <h1 className="text-xl font-bold">Fish guide</h1>
           <p className="text-sm text-muted-foreground">
-            What do you want to catch?
+            Species and waters near you
           </p>
         </div>
 
@@ -72,6 +115,17 @@ export function FishGuidePageClient() {
             className="pl-9"
           />
         </div>
+
+        {!isLoading && bySpecies.length === 0 && (
+          <div className="rounded-lg border border-border bg-muted/30 p-4 text-sm text-muted-foreground">
+            <p className="font-medium text-foreground">Nothing nearby</p>
+            <p className="mt-1">
+              The BC fish guide lists curated rivers, lakes, and tidal hotspots.
+              Move the map closer to a fishing area or enable location to see
+              species near you.
+            </p>
+          </div>
+        )}
 
         <SpeciesPickerGrid
           species={filteredSpecies}
@@ -90,8 +144,8 @@ function SpeciesDetailView({
   showLegend,
   onToggleLegend,
 }: {
-  entry: FishGuideData["bySpecies"][number];
-  legend?: FishGuideData["legend"];
+  entry: FishGuideSpeciesEntry;
+  legend?: FishGuideQueryResponse["legend"];
   onBack: () => void;
   showLegend: boolean;
   onToggleLegend: () => void;
@@ -110,7 +164,7 @@ function SpeciesDetailView({
         <div className="min-w-0 flex-1">
           <h1 className="text-xl font-bold">{entry.name}</h1>
           <p className="text-sm text-muted-foreground">
-            {entry.waters.length} waters · best options first
+            {entry.waters.length} waters nearby · best options first
           </p>
         </div>
         {legend && (
@@ -154,8 +208,11 @@ function SpeciesDetailView({
                 <CardTitle className="text-base">{water.waterName}</CardTitle>
                 <div className="flex flex-wrap gap-1.5">
                   <Badge variant="outline" className="capitalize">
-                    {water.waterType}
+                    {water.waterType === "tidal"
+                      ? "Tidal / salt"
+                      : water.waterType}
                   </Badge>
+                  <Badge variant="secondary">{water.regionLabel}</Badge>
                   <Badge variant={encounterBadgeVariant(water.encounter)}>
                     {water.encounter}
                   </Badge>

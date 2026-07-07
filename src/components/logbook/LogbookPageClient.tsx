@@ -1,32 +1,43 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useLiveQuery } from "dexie-react-hooks";
 import { motion, AnimatePresence, LayoutGroup } from "framer-motion";
-import { Plus, Trash2, Download, Upload } from "lucide-react";
+import { Camera, Loader2, Plus, Trash2 } from "lucide-react";
 import { PageTransition } from "@/components/navigation/PageTransition";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { getDb } from "@/lib/db/logbook";
-import { exportCsv, exportJson, exportPdf, parseImportJson } from "@/lib/logbook/export";
+import { findNearestWater, resolveCatchLocation } from "@/lib/logbook/location";
 import { fetchWeather } from "@/lib/weather/open-meteo";
 import { toast } from "@/hooks/use-toast";
 import { loadWatersIndexClient } from "@/lib/data/waters-client";
 import type { LogbookEntry, WaterIndexEntry } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
+const GEO_OPTIONS: PositionOptions = {
+  timeout: 2500,
+  maximumAge: 300_000,
+};
+
+const EMPTY_FORM: Partial<LogbookEntry> = {
+  date: new Date().toISOString().slice(0, 16),
+  species: "Rainbow Trout",
+  count: 1,
+  locationText: "",
+};
+
 export function LogbookPageClient() {
   const searchParams = useSearchParams();
+  const photoInputRef = useRef<HTMLInputElement>(null);
+  const watersRef = useRef<WaterIndexEntry[]>([]);
   const [showForm, setShowForm] = useState(false);
+  const [locating, setLocating] = useState(false);
+  const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string | null>(null);
   const [waters, setWaters] = useState<WaterIndexEntry[]>([]);
-  const [form, setForm] = useState<Partial<LogbookEntry>>({
-    date: new Date().toISOString().slice(0, 16),
-    species: "Rainbow Trout",
-    count: 1,
-    locationText: "",
-  });
+  const [form, setForm] = useState<Partial<LogbookEntry>>(EMPTY_FORM);
   const [swipeId, setSwipeId] = useState<number | null>(null);
 
   const entries = useLiveQuery(
@@ -36,20 +47,135 @@ export function LogbookPageClient() {
   );
 
   useEffect(() => {
-    loadWatersIndexClient().then(setWaters).catch(() => setWaters([]));
+    loadWatersIndexClient()
+      .then((loaded) => {
+        watersRef.current = loaded;
+        setWaters(loaded);
+      })
+      .catch(() => {
+        watersRef.current = [];
+        setWaters([]);
+      });
+  }, []);
+
+  useEffect(() => {
+    if (!form.photoBlob || !(form.photoBlob instanceof Blob)) {
+      setPhotoPreviewUrl(null);
+      return;
+    }
+    const url = URL.createObjectURL(form.photoBlob);
+    setPhotoPreviewUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [form.photoBlob]);
+
+  const populateLocationFromGps = useCallback(async (preserveWater = false) => {
+    if (!navigator.geolocation) {
+      toast({
+        title: "Location unavailable",
+        description: "Enter the catch location manually.",
+      });
+      return;
+    }
+
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        const locationText = await resolveCatchLocation(lat, lng);
+        const nearest = findNearestWater(watersRef.current, lat, lng);
+
+        let weatherJson: string | undefined;
+        try {
+          const w = await fetchWeather(lat, lng);
+          const h = w.hourly[0];
+          weatherJson = JSON.stringify({
+            temp: h.temperatureC,
+            wind: h.windSpeedKmh,
+            cloud: h.cloudCover,
+          });
+        } catch {
+          /* optional */
+        }
+
+        setForm((f) => ({
+          ...f,
+          lat,
+          lng,
+          locationText: preserveWater && f.locationText ? f.locationText : locationText,
+          waterBodyName: preserveWater
+            ? f.waterBodyName || nearest?.name
+            : nearest?.name ?? f.waterBodyName,
+          waterBodyId: preserveWater
+            ? f.waterBodyId || nearest?.id
+            : nearest?.id ?? f.waterBodyId,
+          weatherJson,
+        }));
+        setLocating(false);
+      },
+      () => {
+        setLocating(false);
+        toast({
+          title: "Could not get location",
+          description: "Enter the catch location manually.",
+        });
+      },
+      GEO_OPTIONS,
+    );
+  }, []);
+
+  const resetForm = useCallback(() => {
+    setShowForm(false);
+    setLocating(false);
+    setForm({ ...EMPTY_FORM, date: new Date().toISOString().slice(0, 16) });
+  }, []);
+
+  const startEntryWithPhoto = useCallback(
+    async (file: File) => {
+      setForm({
+        ...EMPTY_FORM,
+        date: new Date().toISOString().slice(0, 16),
+        photoBlob: file,
+      });
+      setShowForm(true);
+      await populateLocationFromGps();
+    },
+    [populateLocationFromGps],
+  );
+
+  const openCamera = useCallback(() => {
+    photoInputRef.current?.click();
   }, []);
 
   useEffect(() => {
     const water = searchParams.get("water");
-    if (water) {
-      setForm((f) => ({
-        ...f,
-        waterBodyName: water,
-        locationText: water,
-      }));
-      setShowForm(true);
-    }
+    if (!water) return;
+
+    setForm((f) => ({
+      ...f,
+      date: new Date().toISOString().slice(0, 16),
+      waterBodyName: water,
+      locationText: water,
+    }));
+    setShowForm(true);
+    void populateLocationFromGps(true);
+    // Deep-link only: run when the water query param changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
+
+  useEffect(() => {
+    if (!showForm || form.lat == null || form.lng == null || waters.length === 0) return;
+    const nearest = findNearestWater(waters, form.lat, form.lng);
+    if (!nearest) return;
+    setForm((f) => {
+      if (f.waterBodyId) return f;
+      return {
+        ...f,
+        waterBodyName: f.waterBodyName || nearest.name,
+        waterBodyId: nearest.id,
+      };
+    });
+  }, [showForm, form.lat, form.lng, waters]);
 
   const stats = useMemo(() => {
     const trips = entries?.length ?? 0;
@@ -104,13 +230,7 @@ export function LogbookPageClient() {
       notes: form.notes,
       photoBlob: form.photoBlob,
     });
-    setShowForm(false);
-    setForm({
-      date: new Date().toISOString().slice(0, 16),
-      species: "Rainbow Trout",
-      count: 1,
-      locationText: "",
-    });
+    resetForm();
   };
 
   const handleDelete = useCallback(async (id: number) => {
@@ -134,50 +254,23 @@ export function LogbookPageClient() {
     });
   }, []);
 
-  const handleGps = () => {
-    navigator.geolocation?.getCurrentPosition((pos) => {
-      setForm((f) => ({
-        ...f,
-        lat: pos.coords.latitude,
-        lng: pos.coords.longitude,
-        locationText: f.locationText || `${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}`,
-      }));
-    });
-  };
-
-  const handleImport = () => {
-    const input = document.createElement("input");
-    input.type = "file";
-    input.accept = "application/json";
-    input.onchange = async () => {
-      const file = input.files?.[0];
-      if (!file) return;
-      const text = await file.text();
-      const imported = parseImportJson(text);
-      const db = getDb();
-      for (const e of imported) {
-        const { id: _id, ...rest } = e;
-        await db.entries.add(rest);
-      }
-      toast({ title: `Imported ${imported.length} entries` });
-    };
-    input.click();
-  };
-
   return (
     <PageTransition>
       <div className="flex flex-col gap-4 p-4 pb-24">
-        <div className="flex items-center justify-between">
-          <h1 className="text-xl font-bold">Logbook</h1>
-          <div className="flex gap-2">
-            <Button variant="outline" size="sm" onClick={() => exportCsv(entries ?? [])}>
-              <Download className="h-4 w-4" />
-            </Button>
-            <Button variant="outline" size="sm" onClick={handleImport}>
-              <Upload className="h-4 w-4" />
-            </Button>
-          </div>
-        </div>
+        <input
+          ref={photoInputRef}
+          type="file"
+          accept="image/*"
+          capture="environment"
+          className="hidden"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            if (file) void startEntryWithPhoto(file);
+            e.target.value = "";
+          }}
+        />
+
+        <h1 className="text-xl font-bold">Logbook</h1>
 
         <Card className="bg-primary/10 border-primary/30">
           <CardContent className="flex justify-around py-4 text-center text-sm">
@@ -196,15 +289,6 @@ export function LogbookPageClient() {
           </CardContent>
         </Card>
 
-        <div className="flex gap-2">
-          <Button variant="outline" size="sm" onClick={() => exportPdf(entries ?? [])}>
-            Export PDF
-          </Button>
-          <Button variant="outline" size="sm" onClick={() => exportJson(entries ?? [])}>
-            Backup JSON
-          </Button>
-        </div>
-
         <LayoutGroup>
           <AnimatePresence>
             {showForm && (
@@ -214,16 +298,42 @@ export function LogbookPageClient() {
               >
                 <h2 className="mb-3 font-semibold">New entry</h2>
                 <div className="space-y-3">
+                  {photoPreviewUrl ? (
+                    <div className="space-y-2">
+                      <img
+                        src={photoPreviewUrl}
+                        alt="Catch photo"
+                        className="h-48 w-full rounded-lg object-cover"
+                      />
+                      <Button variant="outline" size="sm" onClick={openCamera}>
+                        <Camera className="mr-2 h-4 w-4" />
+                        Retake photo
+                      </Button>
+                    </div>
+                  ) : (
+                    <Button variant="outline" className="w-full" onClick={openCamera}>
+                      <Camera className="mr-2 h-4 w-4" />
+                      Add photo
+                    </Button>
+                  )}
                   <Input
                     type="datetime-local"
                     value={form.date?.slice(0, 16)}
                     onChange={(e) => setForm({ ...form, date: e.target.value })}
                   />
-                  <Input
-                    placeholder="Location"
-                    value={form.locationText}
-                    onChange={(e) => setForm({ ...form, locationText: e.target.value })}
-                  />
+                  <div className="space-y-1">
+                    <Input
+                      placeholder="Location"
+                      value={form.locationText}
+                      onChange={(e) => setForm({ ...form, locationText: e.target.value })}
+                    />
+                    {locating && (
+                      <p className="flex items-center gap-1 text-xs text-muted-foreground">
+                        <Loader2 className="h-3 w-3 animate-spin" />
+                        Detecting location…
+                      </p>
+                    )}
+                  </div>
                   <Input
                     placeholder="Water body"
                     list="waters-list"
@@ -286,23 +396,11 @@ export function LogbookPageClient() {
                     placeholder="Notes"
                     onChange={(e) => setForm({ ...form, notes: e.target.value })}
                   />
-                  <input
-                    type="file"
-                    accept="image/*"
-                    capture="environment"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (file) setForm({ ...form, photoBlob: file });
-                    }}
-                  />
                   <div className="flex gap-2">
-                    <Button variant="outline" onClick={handleGps}>
-                      Use GPS
-                    </Button>
                     <Button className="flex-1" onClick={handleSave}>
                       Save
                     </Button>
-                    <Button variant="ghost" onClick={() => setShowForm(false)}>
+                    <Button variant="ghost" onClick={resetForm}>
                       Cancel
                     </Button>
                   </div>
@@ -364,8 +462,8 @@ export function LogbookPageClient() {
             type="button"
             className="fixed bottom-20 right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg"
             whileTap={{ scale: 0.96 }}
-            onClick={() => setShowForm(true)}
-            aria-label="Add entry"
+            onClick={openCamera}
+            aria-label="Log catch with photo"
           >
             <Plus className="h-6 w-6" />
           </motion.button>

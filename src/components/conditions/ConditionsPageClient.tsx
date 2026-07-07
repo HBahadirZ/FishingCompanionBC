@@ -5,7 +5,8 @@ import { motion } from "framer-motion";
 import { PageTransition } from "@/components/navigation/PageTransition";
 import { ScoreGauge } from "@/components/conditions/ScoreGauge";
 import { TideChart } from "@/components/conditions/TideChart";
-import { useMapRegion } from "@/lib/context/MapRegionContext";
+import { ConditionsLocationPicker } from "@/components/conditions/ConditionsLocationPicker";
+import { useConditionsLocation } from "@/lib/hooks/useConditionsLocation";
 import { fetchWeather } from "@/lib/weather/open-meteo";
 import { loadTideStations, findNearestStation, fetchTides } from "@/lib/tides/client";
 import {
@@ -45,9 +46,14 @@ function formatSolunar(period: SolunarPeriod): string {
 }
 
 export function ConditionsPageClient() {
-  const { center, regionLabel } = useMapRegion();
-  const [lat, setLat] = useState(center[1]);
-  const [lng, setLng] = useState(center[0]);
+  const {
+    location,
+    loading: locationLoading,
+    locating,
+    gpsError,
+    setPick,
+    refreshGps,
+  } = useConditionsLocation();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [score, setScore] = useState(0);
@@ -58,38 +64,16 @@ export function ConditionsPageClient() {
   const [outlook, setOutlook] = useState<number[]>([]);
 
   useEffect(() => {
-    setLat(center[1]);
-    setLng(center[0]);
-  }, [center]);
+    if (!location) return;
 
-  useEffect(() => {
     let cancelled = false;
+    const loadLat = location.lat;
+    const loadLng = location.lng;
 
     async function load() {
       setLoading(true);
       setError(null);
       try {
-        let loadLat = lat;
-        let loadLng = lng;
-
-        if (navigator.geolocation && center[0] === -125) {
-          await new Promise<void>((resolve) => {
-            navigator.geolocation.getCurrentPosition(
-              (p) => {
-                if (!cancelled) {
-                  loadLat = p.coords.latitude;
-                  loadLng = p.coords.longitude;
-                  setLat(loadLat);
-                  setLng(loadLng);
-                }
-                resolve();
-              },
-              () => resolve(),
-              { timeout: 2500, maximumAge: 300_000 },
-            );
-          });
-        }
-
         const stations = await loadTideStations();
         const nearest = findNearestStation(stations, loadLat, loadLng);
         const inland = !nearest || nearest.distanceKm > 50;
@@ -204,7 +188,7 @@ export function ConditionsPageClient() {
     return () => {
       cancelled = true;
     };
-  }, [lat, lng, center]);
+  }, [location]);
 
   const bestWindow = useMemo(() => findBestWindow(hourly), [hourly]);
   const [pressureDetail, setPressureDetail] = useState("—");
@@ -257,7 +241,7 @@ export function ConditionsPageClient() {
     ];
   }, [currentConditions, tideEvents, isInland, pressureDetail]);
 
-  if (loading) {
+  if (locationLoading || !location || loading) {
     return (
       <PageTransition>
         <div className="space-y-4 p-4">
@@ -272,11 +256,23 @@ export function ConditionsPageClient() {
   return (
     <PageTransition>
       <div className="flex flex-col gap-4 p-4 pb-8">
-        <div>
-          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            Today · {formatDate(new Date())}
-          </p>
-          <h1 className="text-xl font-bold">{regionLabel ?? "BC"} Region</h1>
+        <div className="space-y-3">
+          <div>
+            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              Today · {formatDate(new Date())}
+            </p>
+            <h1 className="text-xl font-bold">{location.label}</h1>
+          </div>
+          <ConditionsLocationPicker
+            source={location.source}
+            currentLabel={location.label}
+            currentLat={location.lat}
+            currentLng={location.lng}
+            locating={locating}
+            gpsError={gpsError}
+            onUseGps={refreshGps}
+            onPick={setPick}
+          />
         </div>
 
         {error && (
