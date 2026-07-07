@@ -176,8 +176,8 @@ export function TideChart({ events }: TideChartProps) {
       >
         <defs>
           <linearGradient id="tideFill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#3b82f6" stopOpacity="0.25" />
-            <stop offset="100%" stopColor="#3b82f6" stopOpacity="0.02" />
+            <stop offset="0%" stopColor="#0f4862" stopOpacity="0.25" />
+            <stop offset="100%" stopColor="#0f4862" stopOpacity="0.02" />
           </linearGradient>
         </defs>
 
@@ -200,7 +200,7 @@ export function TideChart({ events }: TideChartProps) {
         <motion.path
           d={pathD}
           fill="none"
-          stroke="#3b82f6"
+          stroke="#0f4862"
           strokeWidth="2"
           initial={{ pathLength: 0 }}
           animate={{ pathLength: 1 }}
@@ -220,7 +220,7 @@ export function TideChart({ events }: TideChartProps) {
                 cx={x}
                 cy={y}
                 r={4}
-                fill={isHigh ? "#2563eb" : "#60a5fa"}
+                fill={isHigh ? "#0f4862" : "#1a5f7a"}
                 stroke="white"
                 strokeWidth="1.5"
               />
@@ -254,7 +254,7 @@ export function TideChart({ events }: TideChartProps) {
               y1={PAD_TOP}
               x2={hover.x}
               y2={PAD_TOP + PLOT_H}
-              stroke="#3b82f6"
+              stroke="#0f4862"
               strokeWidth="1"
               strokeDasharray="4 3"
               opacity={0.7}
@@ -263,7 +263,7 @@ export function TideChart({ events }: TideChartProps) {
               cx={hover.x}
               cy={hover.y}
               r={5}
-              fill="#2563eb"
+              fill="#0f4862"
               stroke="white"
               strokeWidth="2"
             />

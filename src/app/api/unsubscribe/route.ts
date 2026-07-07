@@ -32,10 +32,10 @@ export async function GET(req: NextRequest) {
 
   await kvDel(`sub:${email.toLowerCase()}`);
 
-  const html = `<!DOCTYPE html><html><body style="font-family:sans-serif;padding:2rem;background:#0a1628;color:#e8f1fa">
+  const html = `<!DOCTYPE html><html><body style="font-family:sans-serif;padding:2rem;background:#f6f7fa;color:#0f4862">
     <h1>Unsubscribed</h1>
     <p>${email} will no longer receive stocking alerts.</p>
-    <p><a href="/" style="color:#3b82f6">Back to FishBC</a></p>
+    <p><a href="/" style="color:#0f4862">Back to FishBC</a></p>
   </body></html>`;
 
   return new NextResponse(html, {

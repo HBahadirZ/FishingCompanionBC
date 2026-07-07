@@ -492,7 +492,7 @@ export function FishingMap({ stocking, mapFocus }: FishingMapProps) {
                 }}
                 paint={{
                   "text-color": "#fef3c7",
-                  "text-halo-color": "#0a1628",
+                  "text-halo-color": "#0f4862",
                   "text-halo-width": 1.2,
                 }}
               />
@@ -507,7 +507,7 @@ export function FishingMap({ stocking, mapFocus }: FishingMapProps) {
               type="fill"
               filter={["!=", ["get", "waterType"], "river"]}
               paint={{
-                "fill-color": "#0f4c81",
+                "fill-color": "#0f4862",
                 "fill-opacity": 0.4,
               }}
             />
@@ -515,7 +515,7 @@ export function FishingMap({ stocking, mapFocus }: FishingMapProps) {
               id="waters-line"
               type="line"
               paint={{
-                "line-color": "#3b82f6",
+                "line-color": "#1a5f7a",
                 "line-width": 1.5,
               }}
             />

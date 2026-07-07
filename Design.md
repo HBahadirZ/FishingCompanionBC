@@ -171,8 +171,8 @@ Tab transitions use **Framer Motion shared layout** with a sliding underline and
   "short_name": "FishBC",
   "display": "standalone",
   "orientation": "portrait",
-  "theme_color": "#0f4c81",
-  "background_color": "#0a1628",
+  "theme_color": "#0f4862",
+  "background_color": "#f6f7fa",
   "icons": [...],
   "start_url": "/"
 }

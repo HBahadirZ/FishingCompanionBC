@@ -2,20 +2,20 @@
 @import "mapbox-gl/dist/mapbox-gl.css";
 
 :root {
-  --background: #0a1628;
-  --foreground: #e8f1fa;
-  --card: #0f2340;
-  --card-foreground: #e8f1fa;
-  --primary: #0f4c81;
+  --background: #f6f7fa;
+  --foreground: #0f4862;
+  --card: #ffffff;
+  --card-foreground: #0f4862;
+  --primary: #0f4862;
   --primary-foreground: #ffffff;
-  --secondary: #1a3a5c;
-  --secondary-foreground: #c5d9ec;
-  --muted: #152a45;
-  --muted-foreground: #8ba3bc;
-  --accent: #1e5080;
+  --secondary: #d3d5da;
+  --secondary-foreground: #0f4862;
+  --muted: #e8eaee;
+  --muted-foreground: #5c6670;
+  --accent: #1a5f7a;
   --accent-foreground: #ffffff;
-  --border: #1e3a5f;
-  --ring: #3b82f6;
+  --border: #d3d5da;
+  --ring: #0f4862;
   --destructive: #ef4444;
 }
 
